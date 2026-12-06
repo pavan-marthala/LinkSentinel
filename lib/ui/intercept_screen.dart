@@ -33,8 +33,8 @@ class InterceptScreen extends StatefulWidget {
 
 class _InterceptScreenState extends State<InterceptScreen> {
   final TextEditingController _editController = TextEditingController();
+  final FocusNode _urlFocusNode = FocusNode();
   late final InterceptBloc _bloc;
-  bool _isEditing = false;
 
   @override
   void initState() {
@@ -51,10 +51,20 @@ class _InterceptScreenState extends State<InterceptScreen> {
           initialUrlOverride: widget.initialUrlOverride,
         ),
       );
+
+    _urlFocusNode.addListener(() {
+      if (!_urlFocusNode.hasFocus) {
+        final text = _editController.text.trim();
+        if (text.isNotEmpty && text != _bloc.state.activeUrl) {
+          _bloc.add(ApplyEditedUrlEvent(text));
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
+    _urlFocusNode.dispose();
     _bloc.close();
     _editController.dispose();
     super.dispose();
@@ -68,7 +78,8 @@ class _InterceptScreenState extends State<InterceptScreen> {
       child: BlocConsumer<InterceptBloc, InterceptState>(
         listenWhen: (prev, curr) => prev.activeUrl != curr.activeUrl,
         listener: (context, state) {
-          if (!_isEditing) {
+          if (!_urlFocusNode.hasFocus &&
+              _editController.text != state.activeUrl) {
             _editController.text = state.activeUrl;
           }
         },
@@ -112,31 +123,17 @@ class _InterceptScreenState extends State<InterceptScreen> {
                                 diff: state.diff,
                                 risk: state.risk,
                                 useCleaned: state.useCleaned,
-                                isEditing: _isEditing,
                                 editController: _editController,
+                                urlFocusNode: _urlFocusNode,
                                 isInspectingNetwork: state.isInspectingNetwork,
                                 networkResult: state.networkResult,
                                 targets: state.targets,
                                 onToggleUseCleaned: (cleaned) => _bloc.add(
                                   ToggleUseCleanedEvent(cleaned),
                                 ),
-                                onToggleEdit: () {
-                                  setState(() {
-                                    _isEditing = !_isEditing;
-                                    if (_isEditing) {
-                                      _editController.text = state.activeUrl;
-                                    } else {
-                                      _bloc.add(
-                                        ApplyEditedUrlEvent(
-                                          _editController.text,
-                                        ),
-                                      );
-                                    }
-                                  });
-                                },
                                 onApplyEditedUrl: (value) {
-                                  setState(() => _isEditing = false);
-                                  _bloc.add(ApplyEditedUrlEvent(value));
+                                  _urlFocusNode.unfocus();
+                                  _bloc.add(ApplyEditedUrlEvent(value.trim()));
                                 },
                                 onRemoveQueryParam: (idx) =>
                                     _bloc.add(RemoveQueryParamEvent(idx)),

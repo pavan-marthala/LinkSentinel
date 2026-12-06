@@ -8,19 +8,23 @@ class HandoffTarget {
     required this.packageName,
     required this.activityName,
     required this.isBrowser,
+    this.iconBytes,
   });
 
   final String label;
   final String packageName;
   final String activityName;
   final bool isBrowser;
+  final Uint8List? iconBytes;
 
   factory HandoffTarget.fromMap(Map<dynamic, dynamic> map) {
+    final rawIcon = map['iconBytes'];
     return HandoffTarget(
       label: (map['label'] as String?) ?? '',
       packageName: (map['packageName'] as String?) ?? '',
       activityName: (map['activityName'] as String?) ?? '',
       isBrowser: (map['isBrowser'] as bool?) ?? true,
+      iconBytes: rawIcon is Uint8List ? rawIcon : null,
     );
   }
 }

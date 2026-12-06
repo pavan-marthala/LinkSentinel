@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+import 'app_neumorphism.dart';
+
 class AppButton extends StatelessWidget {
   final String text;
   final Color color;
@@ -11,6 +14,7 @@ class AppButton extends StatelessWidget {
   final Widget? icon;
   final BoxBorder? side;
   final bool isLoading;
+  final NeuStyle neuStyle;
 
   const AppButton({
     super.key,
@@ -24,70 +28,68 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.side,
     this.isLoading = false,
+    this.neuStyle = NeuStyle.raised,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: side,
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
+    final fg = color.computeLuminance() > 0.5
+        ? const Color(0xFF282B4A)
+        : context.appColors.vanilla;
+
+    final buttonContent = NeuSurface(
+      style: neuStyle,
+      color: color,
+      radius: borderRadius,
+      onTap: isLoading ? null : onPressed,
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+      child: Row(
+        mainAxisSize: width != null ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (isLoading) ...[
+            SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+            ),
+            const SizedBox(width: 12),
+          ],
+          if (!isLoading && icon != null) ...[
+            icon!,
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style:
+                  textStyle ??
+                  TextStyle(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isLoading ? null : onPressed,
-          borderRadius: BorderRadius.circular(borderRadius),
-          child: Padding(
-            padding:
-                padding ??
-                const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isLoading) ...[
-                  const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                if (!isLoading && icon != null) ...[
-                  icon!,
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    text,
-                    style:
-                        textStyle ??
-                        const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
+
+    if (width != null || side != null) {
+      return Container(
+        width: width,
+        decoration: side != null
+            ? BoxDecoration(
+                border: side,
+                borderRadius: BorderRadius.circular(borderRadius),
+              )
+            : null,
+        child: buttonContent,
+      );
+    }
+
+    return buttonContent;
   }
 }

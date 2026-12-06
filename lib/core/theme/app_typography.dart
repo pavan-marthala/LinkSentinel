@@ -47,7 +47,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.12,
       fontFamily: 'Inter',
       letterSpacing: -0.5,
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     displayMedium: TextStyle(
       fontSize: 45,
@@ -55,7 +55,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.16,
       fontFamily: 'Inter',
       letterSpacing: -0.4,
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     displaySmall: TextStyle(
       fontSize: 36,
@@ -63,7 +63,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.22,
       fontFamily: 'Inter',
       letterSpacing: -0.3,
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     headlineLarge: TextStyle(
       fontSize: 32,
@@ -71,7 +71,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.25,
       fontFamily: 'Inter',
       letterSpacing: -0.3,
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     headlineMedium: TextStyle(
       fontSize: 28,
@@ -79,21 +79,21 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.29,
       fontFamily: 'Inter',
       letterSpacing: -0.2,
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     headlineSmall: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.w700,
       height: 1.33,
       fontFamily: 'Inter',
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     titleLarge: TextStyle(
       fontSize: 22,
       fontWeight: FontWeight.w700,
       height: 1.27,
       fontFamily: 'Inter',
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     titleMedium: TextStyle(
       fontSize: 16,
@@ -101,7 +101,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.50,
       letterSpacing: 0.15,
       fontFamily: 'Inter',
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     titleSmall: TextStyle(
       fontSize: 14,
@@ -109,7 +109,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFFF5F5F7),
+      color: Color(0xFFEEEBDA),
     ),
     bodyLarge: TextStyle(
       fontSize: 16,
@@ -117,7 +117,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.50,
       letterSpacing: 0.50,
       fontFamily: 'Inter',
-      color: Color(0xFF98989F),
+      color: Color(0xFFC9C7BC),
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
@@ -125,7 +125,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.25,
       fontFamily: 'Inter',
-      color: Color(0xFF98989F),
+      color: Color(0xFFC9C7BC),
     ),
     bodySmall: TextStyle(
       fontSize: 12,
@@ -133,7 +133,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.40,
       fontFamily: 'Inter',
-      color: Color(0xFF5C5C66),
+      color: Color(0xFFA4A3B4),
     ),
     labelLarge: TextStyle(
       fontSize: 14,
@@ -141,7 +141,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFF98989F),
+      color: Color(0xFFC9C7BC),
     ),
     labelMedium: TextStyle(
       fontSize: 12,
@@ -149,7 +149,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.50,
       fontFamily: 'Inter',
-      color: Color(0xFF5C5C66),
+      color: Color(0xFFA4A3B4),
     ),
     labelSmall: TextStyle(
       fontSize: 11,
@@ -157,7 +157,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.45,
       letterSpacing: 1.5,
       fontFamily: 'Inter',
-      color: Color(0xFF5C5C66),
+      color: Color(0xFFA4A3B4),
     ),
     button: TextStyle(
       fontSize: 14,
@@ -165,7 +165,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.42,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFFFFFFFF),
+      color: Color(0xFF282B4A),
     ),
     caption: TextStyle(
       fontSize: 12,
@@ -173,7 +173,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.40,
       fontFamily: 'Inter',
-      color: Color(0xFF5C5C66),
+      color: Color(0xFFA4A3B4),
     ),
   );
 
@@ -184,7 +184,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.12,
       fontFamily: 'Inter',
       letterSpacing: -0.5,
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     displayMedium: TextStyle(
       fontSize: 45,
@@ -192,7 +192,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.16,
       fontFamily: 'Inter',
       letterSpacing: -0.4,
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     displaySmall: TextStyle(
       fontSize: 36,
@@ -200,7 +200,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.22,
       fontFamily: 'Inter',
       letterSpacing: -0.3,
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     headlineLarge: TextStyle(
       fontSize: 32,
@@ -208,7 +208,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.25,
       fontFamily: 'Inter',
       letterSpacing: -0.3,
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     headlineMedium: TextStyle(
       fontSize: 28,
@@ -216,21 +216,21 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.29,
       fontFamily: 'Inter',
       letterSpacing: -0.2,
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     headlineSmall: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.w700,
       height: 1.33,
       fontFamily: 'Inter',
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     titleLarge: TextStyle(
       fontSize: 22,
       fontWeight: FontWeight.w700,
       height: 1.27,
       fontFamily: 'Inter',
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     titleMedium: TextStyle(
       fontSize: 16,
@@ -238,7 +238,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.50,
       letterSpacing: 0.15,
       fontFamily: 'Inter',
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     titleSmall: TextStyle(
       fontSize: 14,
@@ -246,7 +246,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFF111116),
+      color: Color(0xFF282B4A),
     ),
     bodyLarge: TextStyle(
       fontSize: 16,
@@ -254,7 +254,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.50,
       letterSpacing: 0.50,
       fontFamily: 'Inter',
-      color: Color(0xFF52525E),
+      color: Color(0xFF5E5E68),
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
@@ -262,7 +262,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.25,
       fontFamily: 'Inter',
-      color: Color(0xFF52525E),
+      color: Color(0xFF5E5E68),
     ),
     bodySmall: TextStyle(
       fontSize: 12,
@@ -270,7 +270,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.40,
       fontFamily: 'Inter',
-      color: Color(0xFF71717E),
+      color: Color(0xFF6B6B76),
     ),
     labelLarge: TextStyle(
       fontSize: 14,
@@ -278,7 +278,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.43,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFF52525E),
+      color: Color(0xFF5E5E68),
     ),
     labelMedium: TextStyle(
       fontSize: 12,
@@ -286,7 +286,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.50,
       fontFamily: 'Inter',
-      color: Color(0xFF71717E),
+      color: Color(0xFF6B6B76),
     ),
     labelSmall: TextStyle(
       fontSize: 11,
@@ -294,7 +294,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.45,
       letterSpacing: 1.5,
       fontFamily: 'Inter',
-      color: Color(0xFF71717E),
+      color: Color(0xFF6B6B76),
     ),
     button: TextStyle(
       fontSize: 14,
@@ -302,7 +302,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.42,
       letterSpacing: 0.10,
       fontFamily: 'Inter',
-      color: Color(0xFFFFFFFF),
+      color: Color(0xFFEEEBDA),
     ),
     caption: TextStyle(
       fontSize: 12,
@@ -310,7 +310,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
       height: 1.33,
       letterSpacing: 0.40,
       fontFamily: 'Inter',
-      color: Color(0xFF71717E),
+      color: Color(0xFF6B6B76),
     ),
   );
 

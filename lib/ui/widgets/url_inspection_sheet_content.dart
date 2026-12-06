@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:link_sentinel/core/utils/app_neumorphism.dart';
+import 'package:link_sentinel/core/utils/app_toast.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/inspection/risk_evaluator.dart';
@@ -7,7 +9,8 @@ import '../../core/inspection/url_parser.dart';
 import '../../core/network/network_inspector.dart';
 import '../../core/platform/android_bridge.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/app_text_field.dart';
+import '../../core/utils/app_button.dart';
+import '../../core/utils/app_split_button.dart';
 import '../../core/utils/dimens.dart';
 import 'risk_badge.dart';
 
@@ -21,13 +24,12 @@ class UrlInspectionSheetContent extends StatelessWidget {
     required this.diff,
     required this.risk,
     required this.useCleaned,
-    required this.isEditing,
     required this.editController,
+    required this.urlFocusNode,
     required this.isInspectingNetwork,
     required this.networkResult,
     required this.targets,
     required this.onToggleUseCleaned,
-    required this.onToggleEdit,
     required this.onApplyEditedUrl,
     required this.onRemoveQueryParam,
     required this.onInspectDestination,
@@ -43,13 +45,12 @@ class UrlInspectionSheetContent extends StatelessWidget {
   final UrlDiffResult diff;
   final RiskAssessment risk;
   final bool useCleaned;
-  final bool isEditing;
   final TextEditingController editController;
+  final FocusNode urlFocusNode;
   final bool isInspectingNetwork;
   final NetworkInspectionResult? networkResult;
   final List<HandoffTarget> targets;
   final ValueChanged<bool> onToggleUseCleaned;
-  final VoidCallback onToggleEdit;
   final ValueChanged<String> onApplyEditedUrl;
   final ValueChanged<int> onRemoveQueryParam;
   final VoidCallback onInspectDestination;
@@ -64,69 +65,124 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final browsers = targets.where((t) => t.isBrowser).toList();
     final nativeApps = targets.where((t) => !t.isBrowser).toList();
 
-    return ListView(
-      controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(
-        Dimens.largePadding,
-        Dimens.padding,
-        Dimens.largePadding,
-        Dimens.veryLargePadding,
-      ),
+    return Column(
       children: [
-        Center(
-          child: Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: Dimens.mediumPadding),
-            decoration: BoxDecoration(
-              color: colors.borderLight,
-              borderRadius: BorderRadius.circular(2),
+        Expanded(
+          child: ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(
+              Dimens.largePadding,
+              Dimens.padding,
+              Dimens.largePadding,
+              Dimens.mediumPadding,
             ),
-          ),
-        ),
-        Row(
-          children: [
-            RiskBadge(level: risk.level),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Close',
-              onPressed: onDismiss,
-              icon: Icon(Icons.close, color: colors.textSecondary),
-            ),
-          ],
-        ),
-        const SizedBox(height: Dimens.smallPadding),
-        Text(
-          risk.summary,
-          style: typography.bodyMedium.copyWith(color: colors.textSecondary),
-        ),
-        const SizedBox(height: Dimens.mediumPadding),
-        _buildUrlCard(context),
-        const SizedBox(height: Dimens.mediumPadding),
-        _buildQuickActions(context),
-        const SizedBox(height: Dimens.largePadding),
-        if (risk.evidences.isNotEmpty) ...[
-          Text('Evidence & Signals', style: typography.titleSmall),
-          const SizedBox(height: Dimens.padding),
-          ...risk.evidences.map(
-            (e) => Card(
-              margin: const EdgeInsets.only(bottom: 6),
-              child: ListTile(
-                dense: true,
-                title: Text(e.title, style: typography.titleSmall),
-                subtitle: Text(e.detail, style: typography.bodySmall),
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: Dimens.mediumPadding),
+                  decoration: BoxDecoration(
+                    color: colors.borderLight,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
-            ),
+              Row(
+                children: [
+                  RiskBadge(level: risk.level),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: onDismiss,
+                    icon: Icon(Icons.close, color: colors.textSecondary),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimens.smallPadding),
+              Text(
+                risk.summary,
+                style: typography.bodyMedium.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: Dimens.mediumPadding),
+              _buildUrlCard(context),
+              const SizedBox(height: Dimens.mediumPadding),
+              AppButton(
+                text: isInspectingNetwork
+                    ? 'Inspecting...'
+                    : 'Inspect Destination',
+                color: colors.primary,
+                width: double.infinity,
+                borderRadius: 16,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                isLoading: isInspectingNetwork,
+                icon: Icon(Icons.radar, size: 18, color: colors.vanilla),
+                onPressed: (!parsed.isValid || isInspectingNetwork)
+                    ? null
+                    : onInspectDestination,
+              ),
+              const SizedBox(height: Dimens.largePadding),
+              if (risk.evidences.isNotEmpty) ...[
+                _buildEvidenceSection(context),
+                const SizedBox(height: Dimens.mediumPadding),
+              ],
+
+              if (nativeApps.isNotEmpty) ...[
+                Text('Compatible Native Apps', style: typography.titleSmall),
+                const SizedBox(height: 6),
+                ...nativeApps.map(
+                  (t) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: NeuSurface(
+                      style: NeuStyle.raised,
+                      radius: 14,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      onTap: parsed.isValid ? () => onOpenTarget(t) : null,
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          _buildTargetIcon(context, t, Icons.open_in_new),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(t.label, style: typography.titleSmall),
+                                Text(
+                                  t.packageName,
+                                  style: typography.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Dimens.mediumPadding),
+              ],
+              if (parsed.isValid) ...[
+                _CollapsibleComponentsSection(
+                  parsed: parsed,
+                  onRemoveQueryParam: onRemoveQueryParam,
+                ),
+                const SizedBox(height: Dimens.mediumPadding),
+                _buildNetworkSection(context),
+                const SizedBox(height: Dimens.mediumPadding),
+              ],
+            ],
           ),
-          const SizedBox(height: Dimens.mediumPadding),
-        ],
-        if (parsed.isValid) ...[
-          _buildNetworkSection(context),
-          const SizedBox(height: Dimens.mediumPadding),
-          _buildBreakdownSection(context),
-          const SizedBox(height: Dimens.largePadding),
-        ],
-        _buildHandoffSection(context, browsers, nativeApps),
+        ),
+        _buildBottomActionBar(context, browsers, nativeApps),
       ],
     );
   }
@@ -134,125 +190,230 @@ class UrlInspectionSheetContent extends StatelessWidget {
   Widget _buildUrlCard(BuildContext context) {
     final colors = context.appColors;
     final typography = context.appTypography;
-    return Card(
-      color: colors.surfaceDark,
-      child: Padding(
-        padding: const EdgeInsets.all(Dimens.mediumPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  diff.wasModified && useCleaned ? 'Cleaned URL' : 'Active URL',
-                  style: typography.labelLarge.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
+    return NeuSurface(
+      padding: const EdgeInsets.all(Dimens.mediumPadding),
+      style: NeuStyle.pressed,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                diff.wasModified && useCleaned ? 'Cleaned URL' : 'Active URL',
+                style: typography.labelLarge.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              if (diff.isShortener)
+                NeuSurface(
+                  style: NeuStyle.raised,
+                  radius: 30,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  onTap: isInspectingNetwork ? null : onInspectDestination,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isInspectingNetwork)
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.primary,
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.unfold_more_rounded,
+                          size: 16,
+                          color: colors.primary,
+                        ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isInspectingNetwork ? 'Unshortening...' : 'Unshort',
+                        style: typography.labelMedium.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Spacer(),
-                TextButton.icon(
-                  onPressed: onToggleEdit,
-                  icon: Icon(isEditing ? Icons.check : Icons.edit, size: 16),
-                  label: Text(isEditing ? 'Done' : 'Edit'),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: editController,
+            builder: (context, value, _) {
+              final hasChanges = value.text.trim() != activeUrl;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: editController,
+                    focusNode: urlFocusNode,
+                    maxLines: null,
+                    minLines: 1,
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.done,
+                    style: typography.bodyMedium.copyWith(
+                      fontFamily: 'monospace',
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      hintText: 'Enter URL',
+                    ),
+                    onSubmitted: onApplyEditedUrl,
+                    onTapOutside: (_) => urlFocusNode.unfocus(),
+                  ),
+                  if (hasChanges) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: NeuSurface(
+                        style: NeuStyle.raised,
+                        color: colors.primary,
+                        radius: 12,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        onTap: () => onApplyEditedUrl(editController.text),
+                        child: Text(
+                          'Apply',
+                          style: typography.labelMedium.copyWith(
+                            color: colors.vanilla,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+          if (diff.wasModified) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ChoiceChip(
+                  label: Text(
+                    'Cleaned (-${diff.removedParams.length} trackers)',
+                  ),
+                  selected: useCleaned,
+                  onSelected: (_) => onToggleUseCleaned(true),
+                ),
+                ChoiceChip(
+                  label: const Text('Original'),
+                  selected: !useCleaned,
+                  onSelected: (_) => onToggleUseCleaned(false),
                 ),
               ],
             ),
-            if (isEditing) ...[
-              AppTextField(
-                controller: editController,
-                maxLines: 3,
-                minLines: 1,
-                hintText: 'Enter URL',
-                onSubmitted: onApplyEditedUrl,
-              ),
-              const SizedBox(height: Dimens.padding),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonal(
-                  onPressed: () => onApplyEditedUrl(editController.text),
-                  child: const Text('Apply Edit'),
-                ),
-              ),
-            ] else
-              SelectableText(
-                activeUrl.isEmpty ? '(empty)' : activeUrl,
-                style: typography.bodyMedium.copyWith(
-                  fontFamily: 'monospace',
-                  color: colors.textPrimary,
-                ),
-              ),
-            if (diff.wasModified) ...[
-              const Divider(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  ChoiceChip(
-                    label: Text(
-                      'Cleaned (-${diff.removedParams.length} trackers)',
-                    ),
-                    selected: useCleaned,
-                    onSelected: (_) => onToggleUseCleaned(true),
-                  ),
-                  ChoiceChip(
-                    label: const Text('Original'),
-                    selected: !useCleaned,
-                    onSelected: (_) => onToggleUseCleaned(false),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Removed: ${diff.removedParams.map((p) => p.key).join(', ')}',
-                style: typography.bodySmall,
-              ),
-            ],
+            const SizedBox(height: 6),
+            Text(
+              'Removed: ${diff.removedParams.map((p) => p.key).join(', ')}',
+              style: typography.bodySmall,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildQuickActions(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        OutlinedButton.icon(
-          onPressed: activeUrl.isEmpty
-              ? null
-              : () {
-                  Clipboard.setData(ClipboardData(text: activeUrl));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('URL copied to clipboard')),
-                  );
-                },
-          icon: const Icon(Icons.copy, size: 18),
-          label: const Text('Copy'),
-        ),
-        OutlinedButton.icon(
-          onPressed: activeUrl.isEmpty ? null : onShareUrl,
-          icon: const Icon(Icons.share, size: 18),
-          label: const Text('Share'),
-        ),
-        FilledButton.tonalIcon(
-          onPressed: (!parsed.isValid || isInspectingNetwork)
-              ? null
-              : onInspectDestination,
-          icon: isInspectingNetwork
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.radar, size: 18),
-          label: Text(
-            isInspectingNetwork ? 'Inspecting...' : 'Inspect Destination',
+  Widget _buildEvidenceSection(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.appTypography;
+
+    return NeuSurface(
+      style: NeuStyle.pressed,
+      radius: 18,
+      padding: const EdgeInsets.all(Dimens.mediumPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.shield_outlined, size: 18, color: colors.primary),
+              const SizedBox(width: 8),
+              Text(
+                'Evidence & Signals (${risk.evidences.length})',
+                style: typography.titleSmall,
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          ...risk.evidences.map((e) {
+            final (severityColor, severityIcon) = switch (e.severity) {
+              RiskLevel.low => (colors.success, Icons.check_circle_outline),
+              RiskLevel.medium => (colors.warning, Icons.warning_amber_rounded),
+              RiskLevel.high => (colors.brown, Icons.gpp_maybe_outlined),
+              RiskLevel.critical => (colors.error, Icons.dangerous_outlined),
+            };
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: NeuSurface(
+                style: NeuStyle.raised,
+                radius: 12,
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: severityColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(severityIcon, size: 16, color: severityColor),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.title,
+                            style: typography.titleSmall.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            e.detail,
+                            style: typography.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
@@ -261,131 +422,249 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final typography = context.appTypography;
     final result = networkResult;
     if (result == null) {
-      return Text(
-        'Zero-network mode active. Tap "Inspect Destination" to trace redirects, TLS, and page title on-device.',
-        style: typography.bodySmall,
+      return NeuSurface(
+        style: NeuStyle.pressed,
+        radius: 16,
+        padding: const EdgeInsets.all(Dimens.mediumPadding),
+        child: Row(
+          children: [
+            Icon(Icons.privacy_tip_outlined, size: 18, color: colors.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Zero-network mode active. Tap "Inspect Destination" to trace redirects, TLS, and page title on-device.',
+                style: typography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Dimens.mediumPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Destination Inspection', style: typography.titleSmall),
-            const SizedBox(height: 6),
-            if (result.errorMessage != null)
-              Text(
-                result.errorMessage!,
-                style: typography.bodySmall.copyWith(color: colors.error),
+    return NeuSurface(
+      style: NeuStyle.pressed,
+      radius: 18,
+      padding: const EdgeInsets.all(Dimens.mediumPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.radar, size: 18, color: colors.primary),
+              const SizedBox(width: 8),
+              Text('Destination Inspection', style: typography.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (result.errorMessage != null) ...[
+            NeuSurface(
+              style: NeuStyle.flat,
+              color: colors.error.withValues(alpha: 0.12),
+              radius: 12,
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, size: 18, color: colors.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      result.errorMessage!,
+                      style: typography.bodySmall.copyWith(
+                        color: colors.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            if (result.hops.isNotEmpty) ...[
-              Text(
-                'Redirect Hops (${result.hops.length}):',
-                style: typography.labelMedium,
-              ),
-              const SizedBox(height: 4),
-              ...result.hops.map(
-                (h) => Text(
-                  '• [${h.statusCode}] ${h.url}',
-                  style: typography.bodySmall.copyWith(
-                    fontFamily: 'monospace',
-                    color: colors.textPrimary,
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (result.hops.isNotEmpty) ...[
+            Text(
+              'Redirect Hops (${result.hops.length})',
+              style: typography.labelMedium.copyWith(color: colors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            ...result.hops.map((h) {
+              final statusColor = h.statusCode >= 200 && h.statusCode < 300
+                  ? colors.success
+                  : (h.statusCode >= 300 && h.statusCode < 400
+                        ? colors.warning
+                        : colors.error);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: NeuSurface(
+                  style: NeuStyle.raised,
+                  radius: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${h.statusCode}',
+                          style: typography.labelSmall.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SelectableText(
+                          h.url,
+                          style: typography.bodySmall.copyWith(
+                            fontFamily: 'monospace',
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
-            if (result.isNonHtmlDownload) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Download Warning: Content-Type "${result.contentType ?? 'unknown'}"'
-                '${result.contentDisposition != null ? ' (${result.contentDisposition})' : ''}',
-                style: typography.bodySmall.copyWith(
-                  color: colors.error,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            if (result.metadata != null) ...[
-              const SizedBox(height: 8),
-              if (result.metadata!.title != null)
-                Text('Title: ${result.metadata!.title}', style: typography.bodyMedium),
-              if (result.metadata!.ogTitle != null &&
-                  result.metadata!.ogTitle != result.metadata!.title)
-                Text('OG Title: ${result.metadata!.ogTitle}', style: typography.bodyMedium),
-              if (result.metadata!.description != null)
-                Text('Description: ${result.metadata!.description}', style: typography.bodySmall),
-              if (result.metadata!.canonicalUrl != null)
-                Text('Canonical: ${result.metadata!.canonicalUrl}', style: typography.bodySmall),
-            ],
-            if (result.tlsSummary != null) ...[
-              const SizedBox(height: 8),
-              Text('TLS Issuer: ${result.tlsSummary!.issuer}', style: typography.bodySmall),
-              Text(
-                'TLS Valid Until: ${result.tlsSummary!.endValidity.toIso8601String().split('T').first}',
-                style: typography.bodySmall,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBreakdownSection(BuildContext context) {
-    final typography = context.appTypography;
-    return ExpansionTile(
-      title: Text(
-        'URL Components & Query Parameters',
-        style: typography.titleSmall,
-      ),
-      tilePadding: EdgeInsets.zero,
-      children: [
-        _kvRow(context, 'Scheme', parsed.scheme),
-        if (parsed.hasUserInfo) _kvRow(context, 'Userinfo', parsed.userInfo),
-        _kvRow(context, 'Host', parsed.host),
-        if (parsed.isPunycode || parsed.hasNonAsciiHost)
-          _kvRow(context, 'Decoded IDN', parsed.decodedHost),
-        if (parsed.port != null) _kvRow(context, 'Port', parsed.port.toString()),
-        if (parsed.path.isNotEmpty) _kvRow(context, 'Path', parsed.path),
-        if (parsed.fragment.isNotEmpty) _kvRow(context, 'Fragment', parsed.fragment),
-        if (parsed.queryParams.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Query Parameters (tap delete to strip):',
-              style: typography.labelMedium,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: List.generate(parsed.queryParams.length, (idx) {
-              final p = parsed.queryParams[idx];
-              return InputChip(
-                label: Text('${p.key}=${p.value}'),
-                onDeleted: () => onRemoveQueryParam(idx),
               );
             }),
-          ),
+          ],
+          if (result.isNonHtmlDownload) ...[
+            const SizedBox(height: 6),
+            NeuSurface(
+              style: NeuStyle.flat,
+              color: colors.error.withValues(alpha: 0.12),
+              radius: 12,
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.file_download_outlined,
+                    size: 18,
+                    color: colors.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Download Warning: Content-Type "${result.contentType ?? 'unknown'}"'
+                      '${result.contentDisposition != null ? ' (${result.contentDisposition})' : ''}',
+                      style: typography.bodySmall.copyWith(
+                        color: colors.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (result.metadata != null &&
+              (result.metadata!.title != null ||
+                  result.metadata!.ogTitle != null ||
+                  result.metadata!.description != null ||
+                  result.metadata!.canonicalUrl != null)) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Page Metadata',
+              style: typography.labelMedium.copyWith(color: colors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            NeuSurface(
+              style: NeuStyle.raised,
+              radius: 14,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (result.metadata!.title != null)
+                    _metaRow(context, 'Title', result.metadata!.title!),
+                  if (result.metadata!.ogTitle != null &&
+                      result.metadata!.ogTitle != result.metadata!.title)
+                    _metaRow(context, 'OG Title', result.metadata!.ogTitle!),
+                  if (result.metadata!.description != null)
+                    _metaRow(
+                      context,
+                      'Description',
+                      result.metadata!.description!,
+                    ),
+                  if (result.metadata!.canonicalUrl != null)
+                    _metaRow(
+                      context,
+                      'Canonical',
+                      result.metadata!.canonicalUrl!,
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (result.tlsSummary != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              'TLS Certificate',
+              style: typography.labelMedium.copyWith(color: colors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            NeuSurface(
+              style: NeuStyle.raised,
+              radius: 14,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.lock_outline, size: 16, color: colors.success),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Verified TLS Handshake',
+                        style: typography.labelMedium.copyWith(
+                          color: colors.success,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _metaRow(context, 'Issuer', result.tlsSummary!.issuer),
+                  _metaRow(
+                    context,
+                    'Valid Until',
+                    result.tlsSummary!.endValidity
+                        .toIso8601String()
+                        .split('T')
+                        .first,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
-  Widget _kvRow(BuildContext context, String label, String value) {
+  Widget _metaRow(BuildContext context, String label, String value) {
     final typography = context.appTypography;
     final colors = context.appColors;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 96,
+            width: 84,
             child: Text(
               label,
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
@@ -394,10 +673,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
           Expanded(
             child: SelectableText(
               value,
-              style: typography.bodySmall.copyWith(
-                fontFamily: 'monospace',
-                color: colors.textSecondary,
-              ),
+              style: typography.bodySmall.copyWith(color: colors.textSecondary),
             ),
           ),
         ],
@@ -405,52 +681,330 @@ class UrlInspectionSheetContent extends StatelessWidget {
     );
   }
 
-  Widget _buildHandoffSection(
+  Widget _buildBottomActionBar(
     BuildContext context,
     List<HandoffTarget> browsers,
     List<HandoffTarget> nativeApps,
   ) {
-    final typography = context.appTypography;
     final colors = context.appColors;
-    if (targets.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimens.mediumPadding),
-          child: Text(
-            'No external browsers discovered on this device. Use Copy or Share above.',
-            style: typography.bodyMedium,
-          ),
-        ),
-      );
-    }
+    final allTargets = [...browsers, ...nativeApps];
+    final primaryBrowser =
+        _pickDefaultBrowser(browsers) ??
+        (allTargets.isNotEmpty ? allTargets.first : null);
+    final canOpen = parsed.isValid && primaryBrowser != null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (nativeApps.isNotEmpty) ...[
-          Text('Compatible Native Apps', style: typography.titleSmall),
-          const SizedBox(height: 6),
-          ...nativeApps.map(
-            (t) => ListTile(
-              leading: Icon(Icons.open_in_new, color: colors.primary),
-              title: Text(t.label, style: typography.titleSmall),
-              subtitle: Text(t.packageName, style: typography.bodySmall),
-              onTap: parsed.isValid ? () => onOpenTarget(t) : null,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        Dimens.largePadding,
+        Dimens.mediumPadding,
+        Dimens.largePadding,
+        Dimens.largePadding,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceLight,
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: 'Copy URL',
+              child: Tooltip(
+                message: 'Copy URL',
+                child: NeuSurface(
+                  style: NeuStyle.raised,
+                  radius: 16,
+                  padding: const EdgeInsets.all(14),
+                  onTap: activeUrl.isEmpty
+                      ? null
+                      : () {
+                          Clipboard.setData(ClipboardData(text: activeUrl));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('URL copied to clipboard'),
+                            ),
+                          );
+                          showInfoToast(message: 'URL copied to clipboard');
+                        },
+                  child: Icon(
+                    Icons.copy_rounded,
+                    size: 20,
+                    color: activeUrl.isEmpty
+                        ? colors.textTertiary
+                        : colors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Semantics(
+              button: true,
+              label: 'Share URL',
+              child: Tooltip(
+                message: 'Share URL',
+                child: NeuSurface(
+                  style: NeuStyle.raised,
+                  radius: 16,
+                  padding: const EdgeInsets.all(14),
+                  onTap: activeUrl.isEmpty ? null : onShareUrl,
+                  child: Icon(
+                    Icons.share_rounded,
+                    size: 20,
+                    color: activeUrl.isEmpty
+                        ? colors.textTertiary
+                        : colors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppSplitButton<HandoffTarget>(
+                label: primaryBrowser != null
+                    ? 'Open ${primaryBrowser.label}'
+                    : 'No Browser',
+                color: colors.primary,
+                enabled: canOpen,
+                leadingIcon: primaryBrowser != null
+                    ? _buildTargetIcon(
+                        context,
+                        primaryBrowser,
+                        Icons.public,
+                        size: 20,
+                      )
+                    : null,
+                items: allTargets
+                    .map(
+                      (t) => SplitDropdownItem<HandoffTarget>(
+                        value: t,
+                        label: t.label,
+                        subtitle: t.packageName,
+                        leading: _buildTargetIcon(
+                          context,
+                          t,
+                          t.isBrowser ? Icons.public : Icons.open_in_new,
+                          size: 28,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onPrimaryPressed: primaryBrowser != null
+                    ? () => onOpenTarget(primaryBrowser)
+                    : null,
+                onItemSelected: onOpenTarget,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  HandoffTarget? _pickDefaultBrowser(List<HandoffTarget> browsers) {
+    if (browsers.isEmpty) return null;
+    for (final b in browsers) {
+      if (b.packageName == 'com.android.chrome') return b;
+    }
+    return browsers.first;
+  }
+
+  Widget _buildTargetIcon(
+    BuildContext context,
+    HandoffTarget target,
+    IconData fallback, {
+    double size = 32,
+  }) {
+    final bytes = target.iconBytes;
+    if (bytes == null || bytes.isEmpty) {
+      return Icon(fallback, size: size * 0.7, color: context.appColors.primary);
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.memory(
+        bytes,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) =>
+            Icon(fallback, size: size * 0.7, color: context.appColors.primary),
+      ),
+    );
+  }
+}
+
+class _CollapsibleComponentsSection extends StatefulWidget {
+  const _CollapsibleComponentsSection({
+    required this.parsed,
+    required this.onRemoveQueryParam,
+  });
+
+  final ParsedUrl parsed;
+  final ValueChanged<int> onRemoveQueryParam;
+
+  @override
+  State<_CollapsibleComponentsSection> createState() =>
+      _CollapsibleComponentsSectionState();
+}
+
+class _CollapsibleComponentsSectionState
+    extends State<_CollapsibleComponentsSection> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final typography = context.appTypography;
+    final parsed = widget.parsed;
+
+    return NeuSurface(
+      style: _expanded ? .pressed : .raised,
+      radius: 18,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => setState(() => _expanded = !_expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Dimens.mediumPadding,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'URL Components & Query Parameters',
+                        style: typography.titleSmall,
+                      ),
+                    ),
+                    Icon(
+                      _expanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      color: colors.textSecondary,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          if (_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Dimens.mediumPadding,
+                0,
+                Dimens.mediumPadding,
+                Dimens.mediumPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _kvRow(context, 'Scheme', parsed.scheme),
+                  _kvRow(context, 'Host', parsed.host),
+                  if (parsed.isPunycode || parsed.hasNonAsciiHost)
+                    _kvRow(context, 'Decoded IDN', parsed.decodedHost),
+                  if (parsed.hasUserInfo)
+                    _kvRow(context, 'Userinfo', parsed.userInfo),
+                  if (parsed.port != null)
+                    _kvRow(context, 'Port', parsed.port.toString()),
+                  if (parsed.path.isNotEmpty)
+                    _kvRow(context, 'Path', parsed.path),
+                  if (parsed.fragment.isNotEmpty)
+                    _kvRow(context, 'Fragment', parsed.fragment),
+                  if (parsed.queryParams.isNotEmpty) ...[
+                    Divider(height: 20, color: colors.borderLight),
+                    Text(
+                      'Query Parameters (${parsed.queryParams.length})',
+                      style: typography.labelMedium.copyWith(
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...List.generate(parsed.queryParams.length, (idx) {
+                      final p = parsed.queryParams[idx];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    p.key,
+                                    style: typography.labelMedium.copyWith(
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                  if (p.value.isNotEmpty)
+                                    Text(
+                                      p.value,
+                                      style: typography.bodySmall.copyWith(
+                                        fontFamily: 'monospace',
+                                        color: colors.textSecondary,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            NeuSurface(
+                              style: NeuStyle.raised,
+                              radius: 10,
+                              padding: const EdgeInsets.all(6),
+                              onTap: () => widget.onRemoveQueryParam(idx),
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: colors.error,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ],
+              ),
+            ),
         ],
-        Text('Open in Browser', style: typography.titleSmall),
-        const SizedBox(height: 6),
-        ...browsers.map(
-          (t) => ListTile(
-            leading: Icon(Icons.public, color: colors.primary),
-            title: Text(t.label, style: typography.titleSmall),
-            subtitle: Text(t.packageName, style: typography.bodySmall),
-            onTap: parsed.isValid ? () => onOpenTarget(t) : null,
+      ),
+    );
+  }
+
+  Widget _kvRow(BuildContext context, String label, String value) {
+    final typography = context.appTypography;
+    final colors = context.appColors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SizedBox(
+              width: 96,
+              child: Text(
+                label,
+                style: typography.labelMedium.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+            ),
           ),
-        ),
-      ],
+          SelectableText(
+            value,
+            style: typography.bodySmall.copyWith(
+              fontFamily: 'monospace',
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

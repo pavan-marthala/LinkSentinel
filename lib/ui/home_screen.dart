@@ -42,12 +42,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _bridge = widget.bridge ?? getIt<AndroidBridge>();
-    _preferencesStore =
-        widget.preferencesStore ?? getIt<AppPreferencesStore>();
-    _bloc = HomeBloc(
-      bridge: _bridge,
-      preferencesStore: _preferencesStore,
-    )..add(const LoadHomeEvent());
+    _preferencesStore = widget.preferencesStore ?? getIt<AppPreferencesStore>();
+    _bloc = HomeBloc(bridge: _bridge, preferencesStore: _preferencesStore)
+      ..add(const LoadHomeEvent());
   }
 
   @override

@@ -106,14 +106,11 @@ void main() {
 
     expect(find.text('https://example.com/post?id=7'), findsOneWidget);
     expect(find.textContaining('Cleaned (-1 trackers)'), findsOneWidget);
+    expect(find.text('Open Firefox'), findsOneWidget);
+    expect(find.byTooltip('Copy URL'), findsOneWidget);
+    expect(find.byTooltip('Share URL'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Firefox'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Firefox'), findsOneWidget);
-    await tester.tap(find.text('Firefox'));
+    await tester.tap(find.text('Open Firefox'));
     await tester.pumpAndSettle();
 
     expect(bridge.openedUrl, 'https://example.com/post?id=7');

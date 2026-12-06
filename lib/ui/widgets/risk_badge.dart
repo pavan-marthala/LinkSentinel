@@ -24,11 +24,7 @@ class RiskBadge extends StatelessWidget {
         colors.warning,
         Icons.warning_amber_rounded,
       ),
-      RiskLevel.high => (
-        'HIGH RISK',
-        colors.brown,
-        Icons.gpp_maybe_outlined,
-      ),
+      RiskLevel.high => ('HIGH RISK', colors.brown, Icons.gpp_maybe_outlined),
       RiskLevel.critical => (
         'CRITICAL RISK',
         colors.error,
