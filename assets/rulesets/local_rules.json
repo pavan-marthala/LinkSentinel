@@ -1,0 +1,56 @@
+{
+  "shortenerDomains": [
+    "bit.ly",
+    "t.co",
+    "tinyurl.com",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "rebrand.ly",
+    "cutt.ly",
+    "rb.gy",
+    "shorturl.at",
+    "lnkd.in",
+    "amzn.to",
+    "youtu.be",
+    "s.id",
+    "v.gd",
+    "tiny.cc"
+  ],
+  "trackingDomains": [
+    "doubleclick.net",
+    "googleadservices.com",
+    "googlesyndication.com",
+    "l.facebook.com",
+    "lm.facebook.com",
+    "l.instagram.com",
+    "out.reddit.com",
+    "click.linksynergy.com",
+    "app.adjust.com",
+    "go.redirectingat.com"
+  ],
+  "suspiciousTlds": [
+    "zip",
+    "mov",
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "top",
+    "xyz",
+    "click",
+    "loan",
+    "work"
+  ],
+  "suspiciousPathKeywords": [
+    "login",
+    "signin",
+    "verify",
+    "account-update",
+    "wallet-connect",
+    "webscr",
+    "confirm-identity"
+  ]
+}
