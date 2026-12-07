@@ -1,15 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:link_sentinel/core/inspection/punycode.dart';
-import 'package:link_sentinel/core/inspection/risk_evaluator.dart';
-import 'package:link_sentinel/core/inspection/url_cleaner.dart';
-import 'package:link_sentinel/core/inspection/url_parser.dart';
+import 'package:link_sentinel/core/features/inspector/data/data_source/local_inspection_engine.dart';
+import 'package:link_sentinel/core/features/inspector/data/model/inspection_models.dart';
 
 void main() {
   group('PunycodeDecoder', () {
     test('decodes Punycode labels and detects mixed-script homographs', () {
-      // xn--pple-43d.com -> аpple.com (Cyrillic 'а' U+0430 + Latin 'pple')
       final decoded = PunycodeDecoder.decodeDomain('xn--pple-43d.com');
       expect(decoded, isNot('xn--pple-43d.com'));
       expect(PunycodeDecoder.containsNonAscii(decoded), isTrue);
@@ -105,6 +102,35 @@ void main() {
       expect(sDiff.isShortener, isTrue);
       final sRisk = RiskEvaluator.evaluate(parsed: shortener, diff: sDiff);
       expect(sRisk.level, RiskLevel.medium);
+    });
+  });
+
+  group('WrapperUnwrapper', () {
+    test('unwraps Google, Facebook, and SafeLinks wrappers locally', () {
+      final fb = WrapperUnwrapper.unwrap(
+        'https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2Fpost%3Futm_source%3Dfb',
+      );
+      expect(fb.wasUnwrapped, isTrue);
+      expect(fb.unwrappedUrl, 'https://example.com/post?utm_source=fb');
+      expect(fb.wrapperNames, ['Meta Link Shim']);
+
+      final google = WrapperUnwrapper.unwrap(
+        'https://www.google.com/url?q=https%3A%2F%2Fdart.dev%2Fguides',
+      );
+      expect(google.wasUnwrapped, isTrue);
+      expect(google.unwrappedUrl, 'https://dart.dev/guides');
+
+      final safe = WrapperUnwrapper.unwrap(
+        'https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.org%2Flogin',
+      );
+      expect(safe.wasUnwrapped, isTrue);
+      expect(safe.unwrappedUrl, 'https://example.org/login');
+    });
+
+    test('leaves non-wrapper URLs unchanged', () {
+      final plain = WrapperUnwrapper.unwrap('https://example.com/article?id=1');
+      expect(plain.wasUnwrapped, isFalse);
+      expect(plain.unwrappedUrl, 'https://example.com/article?id=1');
     });
   });
 }

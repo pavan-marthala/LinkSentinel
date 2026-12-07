@@ -1,19 +1,28 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:link_sentinel/core/inspection/url_cleaner.dart';
-import 'package:link_sentinel/core/network/network_inspector.dart';
-import 'package:link_sentinel/core/platform/android_bridge.dart';
-import 'package:link_sentinel/core/settings/app_preferences.dart';
+import 'package:link_sentinel/core/database/app_database.dart';
+import 'package:link_sentinel/core/features/inspector/data/data_source/platform_bridge.dart';
+import 'package:link_sentinel/core/features/inspector/data/data_source/remote_inspection_source.dart';
+import 'package:link_sentinel/core/features/inspector/data/model/inspection_models.dart';
+import 'package:link_sentinel/core/features/inspector/data/repository/inspector_repository.dart';
+import 'package:link_sentinel/core/features/inspector/presentation/logic/intercept_bloc.dart';
+import 'package:link_sentinel/core/features/inspector/presentation/ui/intercept_screen.dart';
+import 'package:link_sentinel/core/features/vault/data/data_source/vault_local_data_source.dart';
+import 'package:link_sentinel/core/features/vault/data/repository/vault_repository.dart';
+import 'package:link_sentinel/core/features/vault/presentation/logic/home_bloc.dart';
+import 'package:link_sentinel/core/features/vault/presentation/logic/vault_bloc.dart';
+import 'package:link_sentinel/core/features/vault/presentation/ui/home_screen.dart';
+import 'package:link_sentinel/core/security/secure_key_store.dart';
 import 'package:link_sentinel/core/theme/app_theme.dart';
-import 'package:link_sentinel/ui/home_screen.dart';
-import 'package:link_sentinel/ui/intercept_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:link_sentinel/core/utils/neu_switch.dart';
+import 'package:material_ui/material_ui.dart';
 
-class FakeAndroidBridge implements AndroidBridge {
-  FakeAndroidBridge({this.initialUrl, this.defaultBrowser = false});
+class FakePlatformBridge implements IPlatformBridge {
+  FakePlatformBridge({this.initialUrl, this.defaultBrowser = false});
 
   final String? initialUrl;
   bool defaultBrowser;
@@ -23,9 +32,13 @@ class FakeAndroidBridge implements AndroidBridge {
   final StreamController<String> _controller = StreamController<String>.broadcast();
 
   @override
-  Future<void> dismissSheet() async {
-    dismissed = true;
-  }
+  Future<void> dismissSheet() async => dismissed = true;
+
+  @override
+  Future<bool> exportBackupFile({
+    required String suggestedName,
+    required String jsonContent,
+  }) async => true;
 
   @override
   Future<List<HandoffTarget>> getAvailableTargets(String url) async {
@@ -43,10 +56,16 @@ class FakeAndroidBridge implements AndroidBridge {
   Future<String?> getInitialUrl() async => initialUrl;
 
   @override
+  Future<String?> importBackupFile() async => null;
+
+  @override
   Future<bool> isDefaultBrowser() async => defaultBrowser;
 
   @override
   Stream<String> get onNewUrl => _controller.stream;
+
+  @override
+  Future<bool> openExternalUrl(String url) async => true;
 
   @override
   Future<bool> openInTarget(String url, HandoffTarget target) async {
@@ -65,40 +84,90 @@ class FakeAndroidBridge implements AndroidBridge {
   Future<void> shareUrl(String url) async {}
 }
 
-void main() {
-  late UrlCleaner cleaner;
+class _FakeSecureStorage extends FlutterSecureStorage {
+  final Map<String, String> _map = {};
 
-  setUpAll(() {
-    final clearUrls = File('assets/rulesets/clearurls.min.json')
-        .readAsStringSync();
-    final localRules = File('assets/rulesets/local_rules.json')
-        .readAsStringSync();
-    cleaner = UrlCleaner.fromJsonStrings(
-      clearUrlsJson: clearUrls,
-      localRulesJson: localRules,
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => _map[key];
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (value == null) {
+      _map.remove(key);
+    } else {
+      _map[key] = value;
+    }
+  }
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    _map.remove(key);
+  }
+}
+
+void main() {
+  late AppDatabase db;
+  late FakePlatformBridge bridge;
+  late VaultRepository vaultRepo;
+  late InspectorRepository inspectorRepo;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    bridge = FakePlatformBridge(
+      initialUrl: 'https://example.com/post?id=7&utm_source=telegram',
+    );
+    vaultRepo = VaultRepository(
+      VaultLocalDataSource(db, SecureKeyStore.withStorage(_FakeSecureStorage())),
+      bridge,
+    );
+    inspectorRepo = InspectorRepository(
+      bridge,
+      RemoteInspectionSource(),
+      vaultRepo,
     );
   });
 
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
+  tearDown(() async {
+    await db.close();
   });
 
   testWidgets('InterceptScreen cleans URL, shows browser, and hands off', (
     tester,
   ) async {
-    final bridge = FakeAndroidBridge(
-      initialUrl: 'https://example.com/post?id=7&utm_source=telegram',
-    );
-
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        home: InterceptScreen(
-          bridge: bridge,
-          preferencesStore: AppPreferencesStore(),
-          cleanerOverride: cleaner,
-          networkInspectorOverride: NetworkInspector(),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => InterceptBloc(inspectorRepo, vaultRepo)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          home: const InterceptScreen(),
         ),
       ),
     );
@@ -117,20 +186,52 @@ void main() {
     expect(bridge.openedTarget?.packageName, 'org.mozilla.firefox');
   });
 
-  testWidgets('HomeScreen shows default browser banner and attributions', (
-    tester,
-  ) async {
-    final bridge = FakeAndroidBridge(defaultBrowser: false);
-
+  testWidgets('NeuSwitch toggles value on tap', (tester) async {
+    var current = false;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        home: HomeScreen(
-          bridge: bridge,
-          preferencesStore: AppPreferencesStore(),
-          cleanerOverride: cleaner,
-          networkInspectorOverride: NetworkInspector(),
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            return Scaffold(
+              body: Center(
+                child: NeuSwitch(
+                  value: current,
+                  onChanged: (v) => setState(() => current = v),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+
+    expect(current, isFalse);
+    await tester.tap(find.byType(NeuSwitch));
+    await tester.pumpAndSettle();
+    expect(current, isTrue);
+  });
+
+  testWidgets('HomeScreen shows soft-UI sections, NeuSwitches, and attributions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => HomeBloc(vaultRepo)..add(const LoadHomeEvent()),
+          ),
+          BlocProvider(
+            create: (_) =>
+                VaultBloc(vaultRepo, inspectorRepo)..add(const LoadVaultEvent()),
+          ),
+          BlocProvider(create: (_) => InterceptBloc(inspectorRepo, vaultRepo)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          home: const HomeScreen(),
         ),
       ),
     );
@@ -138,6 +239,9 @@ void main() {
 
     expect(find.text('Not Set as Default Browser'), findsOneWidget);
     expect(find.text('Set as Default Browser'), findsOneWidget);
+    expect(find.text('RECENT INSPECTIONS'), findsOneWidget);
+    expect(find.text('PRIVACY & APPEARANCE'), findsOneWidget);
+    expect(find.byType(NeuSwitch), findsNWidgets(3));
 
     await tester.tap(find.byTooltip('About & Attributions'));
     await tester.pumpAndSettle();

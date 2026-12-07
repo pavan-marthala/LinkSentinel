@@ -86,6 +86,10 @@ class LinkInterceptorActivity : FlutterActivity() {
 
     private fun extractUrl(intent: Intent?): String? {
         if (intent == null) return null
-        return intent.dataString ?: intent.getStringExtra(Intent.EXTRA_TEXT)
+        val direct = intent.dataString
+        if (!direct.isNullOrBlank()) return direct
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return null
+        val urlRegex = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)
+        return urlRegex.find(sharedText)?.value?.trimEnd('.', ',', ')', ';', '!')
     }
 }

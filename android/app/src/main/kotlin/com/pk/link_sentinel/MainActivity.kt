@@ -17,9 +17,14 @@ class MainActivity : FlutterActivity() {
         private const val ROLE_CHANNEL = "com.pk.link_sentinel/browser_role"
         private const val INTERCEPTOR_CHANNEL = "com.pk.link_sentinel/interceptor"
         private const val REQUEST_CODE_ROLE_BROWSER = 4101
+        private const val REQUEST_CODE_EXPORT_BACKUP = 4102
+        private const val REQUEST_CODE_IMPORT_BACKUP = 4103
     }
 
     private var pendingRoleResult: MethodChannel.Result? = null
+    private var pendingExportResult: MethodChannel.Result? = null
+    private var pendingExportJson: String? = null
+    private var pendingImportResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -46,14 +51,70 @@ class MainActivity : FlutterActivity() {
                         val activity = call.argument<String>("activityName")
                         result.success(TargetResolver.openInTarget(this, url, pkg, activity))
                     }
+                    "openExternalUrl" -> {
+                        val url = call.argument<String>("url") ?: ""
+                        result.success(openInExternalBrowser(url))
+                    }
                     "shareUrl" -> {
                         val url = call.argument<String>("url") ?: ""
                         TargetResolver.shareUrl(this, url)
                         result.success(true)
                     }
+                    "exportBackupFile" -> {
+                        val suggestedName = call.argument<String>("suggestedName")
+                            ?: "linksentinel-backup.json"
+                        val jsonContent = call.argument<String>("jsonContent") ?: "{}"
+                        launchExportBackup(suggestedName, jsonContent, result)
+                    }
+                    "importBackupFile" -> {
+                        launchImportBackup(result)
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun openInExternalBrowser(url: String): Boolean {
+        val browsers = TargetResolver.getAvailableTargets(this, url)
+            .filter { it["isBrowser"] == true }
+        val firstBrowser = browsers.firstOrNull()
+        if (firstBrowser != null) {
+            val pkg = firstBrowser["packageName"] as? String ?: ""
+            val act = firstBrowser["activityName"] as? String
+            if (pkg.isNotBlank()) {
+                return TargetResolver.openInTarget(this, url, pkg, act)
+            }
+        }
+        return false
+    }
+
+    @Suppress("DEPRECATION")
+    private fun launchExportBackup(
+        suggestedName: String,
+        jsonContent: String,
+        result: MethodChannel.Result
+    ) {
+        pendingExportResult?.success(false)
+        pendingExportResult = result
+        pendingExportJson = jsonContent
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_TITLE, suggestedName)
+        }
+        startActivityForResult(intent, REQUEST_CODE_EXPORT_BACKUP)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun launchImportBackup(result: MethodChannel.Result) {
+        pendingImportResult?.success(null)
+        pendingImportResult = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/json"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
+        }
+        startActivityForResult(intent, REQUEST_CODE_IMPORT_BACKUP)
     }
 
     private fun isDefaultBrowser(): Boolean {
@@ -104,10 +165,44 @@ class MainActivity : FlutterActivity() {
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_ROLE_BROWSER) {
-            val granted = resultCode == Activity.RESULT_OK || isDefaultBrowser()
-            pendingRoleResult?.success(granted)
-            pendingRoleResult = null
+        when (requestCode) {
+            REQUEST_CODE_ROLE_BROWSER -> {
+                val granted = resultCode == Activity.RESULT_OK || isDefaultBrowser()
+                pendingRoleResult?.success(granted)
+                pendingRoleResult = null
+            }
+            REQUEST_CODE_EXPORT_BACKUP -> {
+                val res = pendingExportResult
+                val payload = pendingExportJson
+                pendingExportResult = null
+                pendingExportJson = null
+                if (resultCode == Activity.RESULT_OK && data?.data != null && payload != null) {
+                    val ok = runCatching {
+                        contentResolver.openOutputStream(data.data!!)?.use { out ->
+                            out.write(payload.toByteArray(Charsets.UTF_8))
+                            out.flush()
+                        }
+                        true
+                    }.getOrDefault(false)
+                    res?.success(ok)
+                } else {
+                    res?.success(false)
+                }
+            }
+            REQUEST_CODE_IMPORT_BACKUP -> {
+                val res = pendingImportResult
+                pendingImportResult = null
+                if (resultCode == Activity.RESULT_OK && data?.data != null) {
+                    val content = runCatching {
+                        contentResolver.openInputStream(data.data!!)?.use { input ->
+                            input.bufferedReader(Charsets.UTF_8).readText()
+                        }
+                    }.getOrNull()
+                    res?.success(content)
+                } else {
+                    res?.success(null)
+                }
+            }
         }
     }
 }

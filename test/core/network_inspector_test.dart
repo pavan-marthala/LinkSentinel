@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:link_sentinel/core/network/network_inspector.dart';
+import 'package:link_sentinel/core/features/inspector/data/data_source/remote_inspection_source.dart';
 
 void main() {
   late HttpServer server;
@@ -41,8 +41,10 @@ void main() {
       }
     });
 
-    final inspector = NetworkInspector();
-    final result = await inspector.inspect('http://127.0.0.1:$port/short');
+    final source = RemoteInspectionSource();
+    final result = await source.inspectDestination(
+      'http://127.0.0.1:$port/short',
+    );
 
     expect(result.hops.length, 2);
     expect(result.hops[0].statusCode, 302);
@@ -63,8 +65,8 @@ void main() {
       await req.response.close();
     });
 
-    final inspector = NetworkInspector();
-    final result = await inspector.inspect('http://127.0.0.1:$port/a');
+    final source = RemoteInspectionSource();
+    final result = await source.inspectDestination('http://127.0.0.1:$port/a');
 
     expect(result.hasRedirectLoop, isTrue);
     expect(result.hops.length, 2);
@@ -82,12 +84,83 @@ void main() {
       await req.response.close();
     });
 
-    final inspector = NetworkInspector();
-    final result = await inspector.inspect('http://127.0.0.1:$port/file');
+    final source = RemoteInspectionSource();
+    final result = await source.inspectDestination(
+      'http://127.0.0.1:$port/file',
+    );
 
     expect(result.isNonHtmlDownload, isTrue);
     expect(result.contentType, 'application/zip');
     expect(result.contentDisposition, contains('payload.zip'));
     expect(result.metadata, isNull);
+  });
+
+  test('extracts page resources and JSON-LD types from HTML', () async {
+    server.listen((HttpRequest req) async {
+      req.response.statusCode = 200;
+      req.response.headers.contentType = ContentType.html;
+      req.response.write('''
+        <!doctype html>
+        <html>
+          <head>
+            <title>Resource Page</title>
+            <script type="application/ld+json">{"@type": "Article"}</script>
+          </head>
+          <body>
+            <a href="https://example.org/out">Out</a>
+            <a href="https://example.org/app.apk">APK</a>
+            <a href="mailto:sec@example.org">Mail</a>
+            <a href="tel:+15550100">Call</a>
+          </body>
+        </html>
+      ''');
+      await req.response.close();
+    });
+
+    final source = RemoteInspectionSource();
+    final result = await source.inspectDestination(
+      'http://127.0.0.1:$port/res',
+    );
+
+    expect(result.resources?.outboundLinks, contains('https://example.org/out'));
+    expect(
+      result.resources?.downloadableFiles,
+      contains('https://example.org/app.apk'),
+    );
+    expect(result.resources?.emails, contains('sec@example.org'));
+    expect(result.resources?.phones, contains('+15550100'));
+    expect(result.resources?.jsonLdTypes, contains('Article'));
+  });
+
+  test('VirusTotal lookup parses stats and handles 429', () async {
+    server.listen((HttpRequest req) async {
+      if (req.headers.value('x-apikey') == 'rate-limit') {
+        req.response.statusCode = 429;
+        await req.response.close();
+        return;
+      }
+      req.response.statusCode = 200;
+      req.response.write('''
+        {"data": {"attributes": {"last_analysis_stats": {"malicious": 2, "suspicious": 1, "harmless": 60, "undetected": 5}}}}
+      ''');
+      await req.response.close();
+    });
+
+    final source = RemoteInspectionSource(
+      virusTotalBaseUrl: 'http://127.0.0.1:$port',
+    );
+    final res = await source.scanVirusTotal(
+      url: 'https://example.com',
+      apiKey: 'valid-key',
+    );
+    expect(res.malicious, 2);
+    expect(res.suspicious, 1);
+    expect(res.totalDetections, 3);
+
+    final limited = await source.scanVirusTotal(
+      url: 'https://example.com',
+      apiKey: 'rate-limit',
+    );
+    expect(limited.errorMessage, contains('429'));
   });
 }
