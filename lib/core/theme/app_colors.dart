@@ -212,8 +212,10 @@ class AppColors extends ThemeExtension<AppColors> {
     warningDark: Color(0xFF8A5300),
   );
 
-  // ── Dark Preset — Midnight Indigo surface, Vanilla accent, soft UI ──
+  // ── Dark Preset — neutral near-black surfaces, soft UI ───────────────
+  // Indigo + Vanilla are used for actions, chips and text only, never for backgrounds.
   static const dark = AppColors(
+    // Primary: Vanilla (button fills, accents)
     primary: Color(0xFFEEEBDA),
     primary50: Color(0xFFFBFAF4),
     primary100: Color(0xFFF6F4E8),
@@ -225,58 +227,66 @@ class AppColors extends ThemeExtension<AppColors> {
     primary800: Color(0xFF5C5840),
     primary900: Color(0xFF3A3829),
     primary950: Color(0xFF1F1E15),
-    secondary: Color(0xFF5A5F94),
-    secondary50: Color(0xFF1A1C30),
-    secondary100: Color(0xFF202240),
-    secondary200: Color(0xFF282B4A),
-    secondary300: Color(0xFF32365A),
-    secondary400: Color(0xFF434874),
-    secondary500: Color(0xFF5A5F94),
-    secondary600: Color(0xFF7A80B0),
-    secondary800: Color(0xFFAEB2D6),
-    secondary900: Color(0xFFD3D5EA),
-    secondary950: Color(0xFFECEDF7),
+    // Secondary: Midnight Indigo (chips, chevron section, bubbles)
+    secondary: Color(0xFF282B4A),
+    secondary50: Color(0xFF14152A),
+    secondary100: Color(0xFF1B1D36),
+    secondary200: Color(0xFF222540),
+    secondary300: Color(0xFF282B4A),
+    secondary400: Color(0xFF343862),
+    secondary500: Color(0xFF454A80),
+    secondary600: Color(0xFF5E649C),
+    secondary800: Color(0xFF9AA0E6),
+    secondary900: Color(0xFFC4C8F2),
+    secondary950: Color(0xFFE6E8FA),
+    // Neutrals
     white: Color(0xFFFFFFFF),
     black: Color(0xFF000000),
-    background: Color(0xFF282B4A),
-    surfaceLight: Color(0xFF282B4A),
-    surfaceDark: Color(0xFF1F2140),
+    background: Color(0xFF17171A),
+    surfaceLight: Color(0xFF17171A),
+    surfaceDark: Color(0xFF121215),
+    // Brand + soft UI
     vanilla: Color(0xFFEEEBDA),
-    shadowDark: Color(0xFF1B1D38),
-    shadowLight: Color(0xFF363A63),
-    shadowPrimary: Color(0x59000000),
+    shadowDark: Color(0xFF0B0B0D),
+    shadowLight: Color(0xFF26262B),
+    shadowPrimary: Color(0xCC000000),
+    // Text
     textPrimary: Color(0xFFEEEBDA),
-    textSecondary: Color(0xFFC9C7BC),
-    textTertiary: Color(0xFFA4A3B4),
-    text4: Color(0xFF7F819E),
-    text5: Color(0xFF5A5D80),
+    textSecondary: Color(0xFFA9A8A0),
+    textTertiary: Color(0xFF8F8E88),
+    text4: Color(0xFF7A7973),
+    text5: Color(0xFF4F4E4A),
+    // Borders
     border: Color(0x14EEEBDA),
     borderLight: Color(0x22EEEBDA),
     activeBorder: Color(0xFFEEEBDA),
     inActiveBorder: Color(0x1FEEEBDA),
-    card: Color(0xFF282B4A),
+    // Components
+    card: Color(0xFF17171A),
     accent2: Color(0xFFCFCAA8),
     accent3: Color(0xFF8F8A66),
-    gray: Color(0xFFA4A3B4),
-    gray2: Color(0xFFC9C7BC),
-    gray4: Color(0xFF32365A),
+    // Grays
+    gray: Color(0xFF8F8E88),
+    gray2: Color(0xFFA9A8A0),
+    gray4: Color(0xFF26262B),
+    // Amber / warn tones
     brown: Color(0xFFF2B84B),
-    brownLight: Color(0xFF6E4A12),
-    brownExtraLight: Color(0xFF463107),
+    brownLight: Color(0xFF4A3410),
+    brownExtraLight: Color(0xFF2B2008),
+    // Status
     activeStatus: Color(0xFFEEEBDA),
-    inActiveStatus: Color(0xFF7F819E),
+    inActiveStatus: Color(0xFF7A7973),
     error: Color(0xFFF28B82),
-    errorLight: Color(0xFF7A2430),
-    errorExtraLight: Color(0xFF4A121A),
-    errorDark: Color(0xFFFFC0CC),
-    success: Color(0xFF6FD3A6),
-    successLight: Color(0xFF14532D),
+    errorLight: Color(0xFF4D2220),
+    errorExtraLight: Color(0xFF2E1514),
+    errorDark: Color(0xFFFFC2BD),
+    success: Color(0xFF5FCB9A),
+    successLight: Color(0xFF1B4D39),
     successDark: Color(0xFFA6EBCB),
     warning: Color(0xFFF2B84B),
-    warningLight: Color(0xFF6B4508),
+    warningLight: Color(0xFF4A3410),
     warningDark: Color(0xFFFFD58A),
   );
-
   @override
   AppColors copyWith({
     Color? primary,

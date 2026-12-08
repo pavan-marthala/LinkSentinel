@@ -40,7 +40,6 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final typography = context.appTypography;
 
     return Scaffold(
       backgroundColor: colors.black,
@@ -50,34 +49,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  NeuCard(
-                    style: NeuStyle.raised,
-                    radius: 14,
-                    padding: const EdgeInsets.all(10),
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: NeuCard(
-                      style: NeuStyle.raised,
-                      radius: 14,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      child: Text(
-                        'Scan QR Code URL',
-                        style: typography.titleSmall,
-                      ),
-                    ),
-                  ),
-                ],
+              child: BackButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(colors.background),
+                ),
               ),
             ),
           ),

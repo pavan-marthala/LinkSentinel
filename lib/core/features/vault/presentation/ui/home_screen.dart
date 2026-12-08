@@ -238,94 +238,60 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return BlocBuilder<VaultBloc, VaultState>(
           builder: (context, vaultState) {
             return Scaffold(
-              backgroundColor: colors.background,
-              appBar: AppBar(
-                title: const Text('LinkSentinel'),
-                actions: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: NeuCard(
-                      style: NeuStyle.raised,
-                      radius: 12,
-                      distance: 3,
-                      blur: 8,
-                      padding: const EdgeInsets.all(8),
-                      onTap: _openQrScanner,
-                      child: Icon(
-                        Icons.qr_code_scanner_rounded,
-                        size: 20,
+              body: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    Dimens.largePadding,
+                    Dimens.padding,
+                    Dimens.largePadding,
+                    Dimens.extraLargePadding,
+                  ),
+                  children: [
+                    Text(
+                      'LinkSentinel',
+                      style: typography.titleLarge.copyWith(
                         color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16),
-                    child: Tooltip(
-                      message: 'About & Attributions',
-                      child: NeuCard(
-                        style: NeuStyle.raised,
-                        radius: 12,
-                        distance: 3,
-                        blur: 8,
-                        padding: const EdgeInsets.all(8),
-                        onTap: _showAttributions,
-                        child: Icon(
-                          Icons.info_outline_rounded,
-                          size: 20,
-                          color: colors.textPrimary,
-                        ),
-                      ),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildDefaultBrowserHero(
+                      context,
+                      homeState.isDefaultBrowser,
+                      homeBloc,
                     ),
-                  ),
-                ],
-              ),
-              body: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Dimens.largePadding,
-                  Dimens.padding,
-                  Dimens.largePadding,
-                  Dimens.extraLargePadding,
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildQuickInspectCard(context),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildSectionLabel(context, 'PRIVACY & APPEARANCE'),
+                    const SizedBox(height: Dimens.padding),
+                    _buildPrivacyAndThemeCard(
+                      context,
+                      homeState.preferences,
+                      homeBloc,
+                    ),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildSectionLabel(
+                      context,
+                      'RULES, AUTOMATIONS & SCANNERS',
+                    ),
+                    const SizedBox(height: Dimens.padding),
+                    _buildManagementSection(
+                      context,
+                      homeState.preferences,
+                      vaultState,
+                    ),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildSectionLabel(context, 'BACKUP & ABOUT'),
+                    const SizedBox(height: Dimens.padding),
+                    _buildBackupAndAboutSection(context, homeBloc),
+                    const SizedBox(height: Dimens.largePadding),
+                    _buildSectionLabel(context, 'RECENT INSPECTIONS'),
+                    const SizedBox(height: Dimens.padding),
+                    _buildRecentInspectionsPreview(context, vaultState.history),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                  ],
                 ),
-                children: [
-                  _buildDefaultBrowserHero(
-                    context,
-                    homeState.isDefaultBrowser,
-                    homeBloc,
-                  ),
-                  const SizedBox(height: Dimens.veryLargePadding),
-                  _buildQuickInspectCard(context),
-                  const SizedBox(height: Dimens.veryLargePadding),
-                  _buildSectionLabel(context, 'RECENT INSPECTIONS'),
-                  const SizedBox(height: Dimens.padding),
-                  _buildRecentInspectionsPreview(context, vaultState.history),
-                  const SizedBox(height: Dimens.veryLargePadding),
-                  _buildSectionLabel(context, 'PRIVACY & APPEARANCE'),
-                  const SizedBox(height: Dimens.padding),
-                  _buildPrivacyAndThemeCard(
-                    context,
-                    homeState.preferences,
-                    homeBloc,
-                  ),
-                  const SizedBox(height: Dimens.veryLargePadding),
-                  _buildSectionLabel(context, 'RULES, AUTOMATIONS & SCANNERS'),
-                  const SizedBox(height: Dimens.padding),
-                  _buildManagementSection(
-                    context,
-                    homeState.preferences,
-                    vaultState,
-                  ),
-                  const SizedBox(height: Dimens.veryLargePadding),
-                  _buildSectionLabel(context, 'BACKUP & ABOUT'),
-                  const SizedBox(height: Dimens.padding),
-                  _buildBackupAndAboutSection(context, homeBloc),
-                  const SizedBox(height: Dimens.largePadding),
-                  Center(
-                    child: Text(
-                      '100% Pure Local • Drift SQLite • Encrypted Keystore',
-                      style: typography.caption,
-                    ),
-                  ),
-                ],
               ),
             );
           },
@@ -454,10 +420,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       filled: false,
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
-                      hintText: 'https://example.com/?utm_source=...',
+                      hintText: 'https://google.com/?utm_source=...',
                       hintStyle: typography.bodySmall,
                     ),
                     onSubmitted: (_) => _inspectManualUrl(),
+                    onEditingComplete: () => FocusScope.of(context).unfocus(),
+                    onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   ),
                 ),
                 const SizedBox(width: 8),

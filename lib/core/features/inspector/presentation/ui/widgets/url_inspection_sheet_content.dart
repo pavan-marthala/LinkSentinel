@@ -184,8 +184,6 @@ class UrlInspectionSheetContent extends StatelessWidget {
                 const SizedBox(height: Dimens.mediumPadding),
               ],
               if (parsed.isValid) ...[
-                _buildNetworkSection(context),
-                const SizedBox(height: Dimens.mediumPadding),
                 _buildBreakdownSection(context),
                 const SizedBox(height: Dimens.mediumPadding),
               ],
@@ -219,6 +217,11 @@ class UrlInspectionSheetContent extends StatelessWidget {
                     ),
                   ),
                 ),
+              ],
+
+              if (parsed.isValid) ...[
+                _buildNetworkSection(context),
+                const SizedBox(height: Dimens.mediumPadding),
               ],
             ],
           ),
@@ -349,7 +352,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
                         ),
                       const SizedBox(width: 4),
                       Text(
-                        isInspectingNetwork ? 'Unshortening...' : 'Unshorten',
+                        isInspectingNetwork ? 'Unshortening...' : 'Unshort',
                         style: typography.labelMedium.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w700,
@@ -1165,7 +1168,8 @@ class _CollapsibleComponentsSectionState
                   if (parsed.fragment.isNotEmpty)
                     _kvRow(context, 'Fragment', parsed.fragment),
                   if (parsed.queryParams.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    Divider(height: 16, thickness: 1, color: colors.border),
+
                     Text(
                       'Query Parameters (${parsed.queryParams.length})',
                       style: typography.labelMedium.copyWith(
@@ -1233,20 +1237,17 @@ class _CollapsibleComponentsSectionState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 96,
+          Expanded(
             child: Text(
               label,
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
             ),
           ),
-          Expanded(
-            child: SelectableText(
-              value,
-              style: typography.bodySmall.copyWith(
-                fontFamily: 'monospace',
-                color: colors.textSecondary,
-              ),
+          SelectableText(
+            value,
+            style: typography.bodySmall.copyWith(
+              fontFamily: 'monospace',
+              color: colors.textSecondary,
             ),
           ),
         ],

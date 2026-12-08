@@ -30,7 +30,7 @@ class AppTheme {
 
     // Text/icon colour that sits on top of `colors.primary`.
     // Light: Vanilla on Midnight Indigo. Dark: Indigo on Vanilla.
-    final onPrimary = isDark ? colors.background : colors.vanilla;
+    final onPrimary = isDark ? colors.secondary : colors.vanilla;
 
     // Text/icon colour that sits on top of `colors.secondary`.
     // Light: Indigo on Vanilla. Dark: Vanilla on lighter Indigo.

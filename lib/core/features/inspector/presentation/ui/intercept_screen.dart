@@ -97,7 +97,8 @@ class _InterceptScreenState extends State<InterceptScreen> {
                         top: Radius.circular(24),
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: state.status == StateStatus.initial ||
+                      child:
+                          state.status == StateStatus.initial ||
                               state.status == StateStatus.loading
                           ? const Center(child: CircularProgressIndicator())
                           : UrlInspectionSheetContent(
