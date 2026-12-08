@@ -239,13 +239,24 @@ void main() {
 
     expect(find.text('Not Set as Default Browser'), findsOneWidget);
     expect(find.text('Set as Default Browser'), findsOneWidget);
-    expect(find.text('RECENT INSPECTIONS'), findsOneWidget);
     expect(find.text('PRIVACY & APPEARANCE'), findsOneWidget);
     expect(find.byType(NeuSwitch), findsNWidgets(3));
 
-    await tester.tap(find.byTooltip('About & Attributions'));
+    await tester.scrollUntilVisible(
+      find.text('RECENT INSPECTIONS'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('RECENT INSPECTIONS'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('About & Attributions'),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('About & Attributions'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('TrianguloY/URLCheck'), findsOneWidget);
+    expect(find.textContaining('Inspired by TrianguloY/URLCheck'), findsOneWidget);
   });
 }

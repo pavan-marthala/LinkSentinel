@@ -28,6 +28,9 @@ class _InterceptScreenState extends State<InterceptScreen> {
   void initState() {
     super.initState();
     final bloc = context.read<InterceptBloc>();
+    if (bloc.state.activeUrl.isNotEmpty) {
+      _editController.text = bloc.state.activeUrl;
+    }
     bloc.add(
       InitializeInterceptEvent(initialUrlOverride: widget.initialUrlOverride),
     );
@@ -63,9 +66,11 @@ class _InterceptScreenState extends State<InterceptScreen> {
     final bloc = context.read<InterceptBloc>();
 
     return BlocConsumer<InterceptBloc, InterceptState>(
-      listenWhen: (prev, curr) => prev.activeUrl != curr.activeUrl,
+      listenWhen: (prev, curr) =>
+          prev.activeUrl != curr.activeUrl || prev.status != curr.status,
       listener: (context, state) {
-        if (!_urlFocusNode.hasFocus &&
+        if (state.status == StateStatus.loaded &&
+            !_urlFocusNode.hasFocus &&
             _editController.text != state.activeUrl) {
           _editController.text = state.activeUrl;
         }

@@ -10,12 +10,14 @@ import android.os.Build
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     companion object {
         private const val ROLE_CHANNEL = "com.pk.link_sentinel/browser_role"
         private const val INTERCEPTOR_CHANNEL = "com.pk.link_sentinel/interceptor"
+        private const val INTERCEPTOR_EVENTS_CHANNEL = "com.pk.link_sentinel/interceptor_events"
         private const val REQUEST_CODE_ROLE_BROWSER = 4101
         private const val REQUEST_CODE_EXPORT_BACKUP = 4102
         private const val REQUEST_CODE_IMPORT_BACKUP = 4103
@@ -72,6 +74,12 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, INTERCEPTOR_EVENTS_CHANNEL)
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {}
+                override fun onCancel(arguments: Any?) {}
+            })
     }
 
     private fun openInExternalBrowser(url: String): Boolean {

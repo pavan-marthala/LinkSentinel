@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../theme/app_theme.dart';
-import '../../../../utils/neu_card.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});

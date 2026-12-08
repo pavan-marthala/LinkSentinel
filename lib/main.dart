@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'core/DI/injection.dart';
 import 'core/features/inspector/presentation/logic/intercept_bloc.dart';
 import 'core/features/inspector/presentation/ui/intercept_screen.dart';
-import 'core/features/vault/data/model/vault_models.dart';
 import 'core/features/vault/presentation/logic/home_bloc.dart';
 import 'core/features/vault/presentation/logic/vault_bloc.dart';
 import 'core/features/vault/presentation/ui/home_screen.dart';

@@ -45,7 +45,7 @@ class InterceptBloc extends Bloc<InterceptEvent, InterceptState> {
     InitializeInterceptEvent event,
     Emitter<InterceptState> emit,
   ) async {
-    emit(state.copyWith(status: StateStatus.loading));
+    emit(InterceptState.initial().copyWith(status: StateStatus.loading));
     _prefs = await _vaultRepository.getPreferences();
     _customRules = await _vaultRepository.getCustomRules();
     _automations = await _vaultRepository.getAutomations();

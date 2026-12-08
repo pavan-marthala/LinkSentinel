@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../theme/app_theme.dart';
@@ -235,7 +236,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, homeState) {
-        return BlocBuilder<VaultBloc, VaultState>(
+        return BlocConsumer<VaultBloc, VaultState>(
+          listenWhen: (prev, curr) =>
+              prev.statusMessage != curr.statusMessage &&
+              curr.statusMessage != null,
+          listener: (context, state) {
+            if (state.statusMessage == 'Backup restored successfully.') {
+              homeBloc.add(const LoadHomeEvent());
+            }
+          },
           builder: (context, vaultState) {
             return Scaffold(
               body: SafeArea(
@@ -263,18 +272,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     const SizedBox(height: Dimens.veryLargePadding),
                     _buildQuickInspectCard(context),
                     const SizedBox(height: Dimens.veryLargePadding),
-                    _buildSectionLabel(context, 'PRIVACY & APPEARANCE'),
-                    const SizedBox(height: Dimens.padding),
                     _buildPrivacyAndThemeCard(
                       context,
                       homeState.preferences,
                       homeBloc,
                     ),
                     const SizedBox(height: Dimens.veryLargePadding),
-                    _buildSectionLabel(
-                      context,
-                      'RULES, AUTOMATIONS & SCANNERS',
-                    ),
+                    _buildSectionLabel(context, 'RULES, AUTOMATIONS'),
                     const SizedBox(height: Dimens.padding),
                     _buildManagementSection(
                       context,
@@ -282,9 +286,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       vaultState,
                     ),
                     const SizedBox(height: Dimens.veryLargePadding),
-                    _buildSectionLabel(context, 'BACKUP & ABOUT'),
-                    const SizedBox(height: Dimens.padding),
-                    _buildBackupAndAboutSection(context, homeBloc),
+                    _buildOflineRuleSet(
+                      context,
+                      homeState.preferences,
+                      vaultState,
+                    ),
+                    const SizedBox(height: Dimens.veryLargePadding),
+                    _buildBackupAndAboutSection(context, vaultState),
                     const SizedBox(height: Dimens.largePadding),
                     _buildSectionLabel(context, 'RECENT INSPECTIONS'),
                     const SizedBox(height: Dimens.padding),
@@ -328,17 +336,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           NeuCard(
-            style: NeuStyle.pressed,
-            radius: 16,
+            style: NeuStyle.raised,
+            radius: 50,
             distance: 4,
             blur: 8,
             padding: const EdgeInsets.all(12),
+            color: colors.success,
             child: Icon(
               isDefaultBrowser
-                  ? Icons.verified_user_rounded
+                  ? Icons.verified_user_outlined
                   : Icons.shield_outlined,
               size: 28,
-              color: isDefaultBrowser ? colors.success : colors.primary,
+              color: isDefaultBrowser ? colors.white : colors.primary,
             ),
           ),
           const SizedBox(width: Dimens.mediumPadding),
@@ -424,7 +433,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       hintStyle: typography.bodySmall,
                     ),
                     onSubmitted: (_) => _inspectManualUrl(),
-                    onEditingComplete: () => FocusScope.of(context).unfocus(),
                     onTapOutside: (_) => FocusScope.of(context).unfocus(),
                   ),
                 ),
@@ -436,8 +444,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     radius: 10,
                     distance: 3,
                     blur: 6,
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(8),
                     onTap: _pasteFromClipboard,
+                    color: colors.secondary,
                     child: Icon(
                       Icons.content_paste_rounded,
                       size: 16,
@@ -459,6 +468,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   vertical: 12,
                 ),
                 onTap: _openQrScanner,
+                color: colors.secondary,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -592,72 +602,149 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   ) {
     final typography = context.appTypography;
 
-    return NeuCard(
-      style: NeuStyle.raised,
-      radius: 22,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Dimens.largePadding,
-        vertical: Dimens.padding,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSwitchRow(
-            context,
-            icon: Icons.cleaning_services_outlined,
-            title: 'Strip tracking parameters',
-            subtitle: 'Remove ClearURLs trackers locally with visible diff.',
-            value: prefs.applyClearUrls,
-            onChanged: (v) => homeBloc.add(ToggleClearUrlsEvent(v)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Dimens.largePadding,
+      children: [
+        NeuCard(
+          style: NeuStyle.raised,
+          radius: 22,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimens.largePadding,
+            vertical: Dimens.largePadding,
           ),
-          const Divider(height: 20),
-          _buildSwitchRow(
-            context,
-            icon: Icons.link_off_rounded,
-            title: 'Unwrap redirect wrappers',
-            subtitle:
-                'Extract Google, Facebook, and SafeLinks targets locally.',
-            value: prefs.unwrapWrappers,
-            onChanged: (v) => homeBloc.add(ToggleUnwrapWrappersEvent(v)),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.lock_outline, size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Privacy',
+                    style: typography.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimens.mediumPadding),
+              _buildSwitchRow(
+                context,
+                icon: Icons.cleaning_services_outlined,
+                title: 'Strip tracking parameters',
+                subtitle:
+                    'Remove ClearURLs trackers locally with visible diff.',
+                value: prefs.applyClearUrls,
+                onChanged: (v) => homeBloc.add(ToggleClearUrlsEvent(v)),
+              ),
+              const Divider(height: 20),
+              _buildSwitchRow(
+                context,
+                icon: Icons.link_off_rounded,
+                title: 'Unwrap redirect wrappers',
+                subtitle:
+                    'Extract Google, Facebook, and SafeLinks targets locally.',
+                value: prefs.unwrapWrappers,
+                onChanged: (v) => homeBloc.add(ToggleUnwrapWrappersEvent(v)),
+              ),
+              const Divider(height: 20),
+              _buildSwitchRow(
+                context,
+                icon: Icons.unfold_more_rounded,
+                title: 'Auto-unshorten known shorteners',
+                subtitle: 'Automatically resolve bit.ly / t.co on-device.',
+                value: prefs.autoUnshortenShorteners,
+                onChanged: (v) => homeBloc.add(ToggleAutoUnshortenEvent(v)),
+              ),
+            ],
           ),
-          const Divider(height: 20),
-          _buildSwitchRow(
-            context,
-            icon: Icons.unfold_more_rounded,
-            title: 'Auto-unshorten known shorteners',
-            subtitle: 'Automatically resolve bit.ly / t.co on-device.',
-            value: prefs.autoUnshortenShorteners,
-            onChanged: (v) => homeBloc.add(ToggleAutoUnshortenEvent(v)),
+        ),
+        NeuCard(
+          style: NeuStyle.raised,
+          radius: 22,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimens.largePadding,
+            vertical: Dimens.largePadding,
           ),
-          const Divider(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Appearance Theme', style: typography.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
+          child: Column(
+            spacing: Dimens.mediumPadding,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.wb_sunny_outlined, size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Appearance',
+                    style: typography.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              NeuCard(
+                style: NeuStyle.pressed,
+                radius: 14,
+                padding: const EdgeInsets.all(2),
+                child: Row(
                   children: ThemeMode.values.map((mode) {
-                    final label = switch (mode) {
-                      ThemeMode.system => 'System',
-                      ThemeMode.light => 'Light',
-                      ThemeMode.dark => 'Dark',
+                    final (label, iconData) = switch (mode) {
+                      ThemeMode.system => (
+                        'System',
+                        Icons.phone_iphone_rounded,
+                      ),
+                      ThemeMode.light => ('Light', Icons.wb_sunny_outlined),
+                      ThemeMode.dark => ('Dark', Icons.nightlight_outlined),
                     };
-                    return ChoiceChip(
-                      label: Text(label),
-                      selected: prefs.themeMode == mode,
-                      onSelected: (_) =>
-                          homeBloc.add(ChangeThemeModeEvent(mode)),
+                    return Expanded(
+                      child: Card(
+                        color: prefs.themeMode == mode
+                            ? context.appColors.primary
+                            : Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: InkWell(
+                          onTap: () => homeBloc.add(ChangeThemeModeEvent(mode)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            child: Row(
+                              crossAxisAlignment: .center,
+                              mainAxisAlignment: .center,
+                              spacing: Dimens.base,
+                              children: [
+                                Icon(
+                                  iconData,
+                                  size: 18,
+                                  color: prefs.themeMode == mode
+                                      ? context.isDark
+                                            ? context.appColors.black
+                                            : context.appColors.white
+                                      : context.appColors.textPrimary,
+                                ),
+                                Text(
+                                  label,
+                                  style: typography.labelMedium.copyWith(
+                                    color: prefs.themeMode == mode
+                                        ? context.isDark
+                                              ? context.appColors.black
+                                              : context.appColors.white
+                                        : context.appColors.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     );
                   }).toList(),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -669,27 +756,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    final colors = context.appColors;
     final typography = context.appTypography;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          NeuCard(
-            style: NeuStyle.pressed,
-            radius: 12,
-            distance: 3,
-            blur: 6,
-            padding: const EdgeInsets.all(8),
-            child: Icon(icon, size: 18, color: colors.primary),
-          ),
-          const SizedBox(width: 12),
+          // NeuCard(
+          //   // style: NeuStyle.pressed,
+          //   radius: 12,
+          //   distance: 3,
+          //   blur: 6,
+          //   padding: const EdgeInsets.all(10),
+          //   child: Icon(icon, size: 18, color: colors.primary),
+          // ),
+          // const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: typography.titleSmall),
+                Text(title, style: typography.titleMedium),
                 const SizedBox(height: 2),
                 Text(subtitle, style: typography.bodySmall),
               ],
@@ -707,7 +793,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     AppPreferencesData prefs,
     VaultState vaultState,
   ) {
-    final cacheInfo = vaultState.rulesetCacheInfo;
     return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
@@ -741,48 +826,293 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 : 'Tap for 3-step setup & free API key link',
             onTap: () => _showVirusTotalDialog(prefs.hasVirusTotalKey),
           ),
-          const Divider(height: 16),
-          _buildActionRow(
-            context,
-            icon: Icons.sync_rounded,
-            title: 'Update Offline Rulesets',
-            subtitle: cacheInfo != null && cacheInfo.isCustomCached
-                ? '${cacheInfo.providerCount} providers cached'
-                : 'Using bundled ClearURLs defaults',
-            onTap: () => showRulesetUpdaterSheet(context: context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOflineRuleSet(
+    BuildContext context,
+    AppPreferencesData prefs,
+    VaultState vaultState,
+  ) {
+    final cacheInfo = vaultState.rulesetCacheInfo;
+    final colors = context.appColors;
+    final typography = context.appTypography;
+    return NeuCard(
+      style: NeuStyle.raised,
+      radius: 22,
+      padding: const EdgeInsets.all(Dimens.largePadding),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(Icons.storage, size: 20),
+              const SizedBox(width: 10),
+              Text(
+                'Ofline rule sets',
+                style: typography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Dimens.base),
+          Text(
+            "Built-in lists that help check links on your device, with no internet needed.",
+          ),
+          const SizedBox(height: Dimens.mediumPadding),
+          Row(
+            spacing: Dimens.mediumPadding,
+            children: [
+              Expanded(
+                child: NeuCard(
+                  style: NeuStyle.pressed,
+                  radius: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: .start,
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        cacheInfo != null && cacheInfo.isCustomCached
+                            ? '${cacheInfo.providerCount}'
+                            : '0',
+                        style: typography.titleLarge.copyWith(
+                          color: colors.textPrimary,
+                          fontFamily: 'monospace',
+                          fontWeight: .w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text('Providers', style: typography.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: NeuCard(
+                  style: NeuStyle.pressed,
+                  radius: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: .start,
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        cacheInfo != null &&
+                                cacheInfo.updatedAt != null &&
+                                cacheInfo.isCustomCached
+                            ? DateFormat('yyyy-MM-dd')
+                                  .format(cacheInfo.updatedAt!)
+                            : 'N/A',
+                        style: typography.titleLarge.copyWith(
+                          color: colors.textPrimary,
+                          fontFamily: 'monospace',
+                          fontWeight: .w700,
+                        ),
+                        maxLines: 1,
+                      ),
+                      const SizedBox(height: 2),
+                      Text('last updated', style: typography.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Dimens.largePadding),
+          NeuCard(
+            style: NeuStyle.raised,
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            onTap: vaultState.isUpdatingRulesets
+                ? null
+                : () => context.read<VaultBloc>().add(
+                    const UpdateRulesetsEvent(),
+                  ),
+            color: colors.secondary,
+            child: Row(
+              crossAxisAlignment: .center,
+              mainAxisAlignment: .center,
+              children: [
+                vaultState.isUpdatingRulesets
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.primary,
+                        ),
+                      )
+                    : Icon(
+                        Icons.refresh_rounded,
+                        size: 18,
+                        color: colors.textPrimary,
+                      ),
+                const SizedBox(width: 6),
+                Text(
+                  vaultState.isUpdatingRulesets
+                      ? 'Updating...'
+                      : 'Update rule sets',
+                  style: typography.titleMedium.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBackupAndAboutSection(BuildContext context, HomeBloc homeBloc) {
-    return NeuCard(
-      style: NeuStyle.raised,
-      radius: 22,
-      padding: const EdgeInsets.all(Dimens.mediumPadding),
-      child: Column(
-        children: [
-          _buildActionRow(
-            context,
-            icon: Icons.import_export_rounded,
-            title: 'Export / Import Backup (.json)',
-            subtitle: 'Save or restore rules & settings via Android Files.',
-            onTap: () => showBackupRestoreSheet(
-              context: context,
-              onRestored: () => homeBloc.add(const LoadHomeEvent()),
-            ),
+  Widget _buildBackupAndAboutSection(
+    BuildContext context,
+    VaultState vaultState,
+  ) {
+    final colors = context.appColors;
+    final typography = context.appTypography;
+    return Column(
+      children: [
+        NeuCard(
+          style: NeuStyle.raised,
+          radius: 22,
+          padding: const EdgeInsets.all(Dimens.largePadding),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.backup, size: 20),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Backup & Restore',
+                    style: typography.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimens.base),
+              Text(
+                "Save your rules, automations and scanner settings as a JSON file, or restore them from one.",
+              ),
+              const SizedBox(height: Dimens.mediumPadding),
+              Row(
+                spacing: Dimens.mediumPadding,
+                children: [
+                  Expanded(
+                    child: NeuCard(
+                      style: NeuStyle.raised,
+                      radius: 18,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      onTap: vaultState.isBackingUp
+                          ? null
+                          : () => context.read<VaultBloc>().add(
+                              const ExportBackupEvent(),
+                            ),
+                      color: colors.secondary,
+                      child: Row(
+                        crossAxisAlignment: .center,
+                        mainAxisAlignment: .center,
+                        children: [
+                          vaultState.isBackingUp
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.primary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.upload,
+                                  size: 18,
+                                  color: colors.textPrimary,
+                                ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Export',
+                            style: typography.titleMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: NeuCard(
+                      style: NeuStyle.raised,
+                      radius: 18,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      onTap: vaultState.isBackingUp
+                          ? null
+                          : () => context.read<VaultBloc>().add(
+                              const ImportBackupEvent(),
+                            ),
+                      color: colors.secondary,
+                      child: Row(
+                        crossAxisAlignment: .center,
+                        mainAxisAlignment: .center,
+                        children: [
+                          vaultState.isBackingUp
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.primary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.download,
+                                  size: 18,
+                                  color: colors.textPrimary,
+                                ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Import',
+                            style: typography.titleMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const Divider(height: 16),
-          _buildActionRow(
+        ),
+
+        SizedBox(height: Dimens.largePadding),
+        NeuCard(
+          style: NeuStyle.raised,
+          radius: 22,
+          padding: const EdgeInsets.all(Dimens.base),
+          child: _buildActionRow(
             context,
             icon: Icons.info_outline_rounded,
             title: 'About & Attributions',
             subtitle: 'MIT License, TrianguloY/URLCheck, ClearURLs.',
             onTap: _showAttributions,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -806,11 +1136,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Row(
             children: [
               NeuCard(
-                style: NeuStyle.pressed,
                 radius: 12,
                 distance: 3,
                 blur: 6,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(12),
                 child: Icon(icon, size: 18, color: colors.primary),
               ),
               const SizedBox(width: 12),

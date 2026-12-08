@@ -220,7 +220,7 @@ void main() {
 
       expect(restoredPrefs.applyClearUrls, isFalse);
       expect(restoredPrefs.autoUnshortenShorteners, isTrue);
-      expect(restoredPrefs.themeMode, AppThemeMode.dark);
+      expect(restoredPrefs.themeMode, ThemeMode.dark);
       expect(restoredRules.single.pattern, 'bad.test');
       expect(restoredAuto.single.domain, 'blocked.test');
       expect(history.single.activeUrl, 'https://example.com');
