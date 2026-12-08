@@ -11,6 +11,7 @@ import 'package:link_sentinel/core/features/vault/data/data_source/vault_local_d
 import 'package:link_sentinel/core/features/vault/data/model/vault_models.dart';
 import 'package:link_sentinel/core/features/vault/data/repository/vault_repository.dart';
 import 'package:link_sentinel/core/security/secure_key_store.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _InMemoryPlatformBridge implements IPlatformBridge {
   String? exportedJson;
@@ -111,7 +112,10 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     secureKeyStore = SecureKeyStore.withStorage(_FakeSecureStorage());
     bridge = _InMemoryPlatformBridge();
-    vaultRepo = VaultRepository(VaultLocalDataSource(db, secureKeyStore), bridge);
+    vaultRepo = VaultRepository(
+      VaultLocalDataSource(db, secureKeyStore),
+      bridge,
+    );
   });
 
   tearDown(() async {
@@ -163,60 +167,63 @@ void main() {
     expect(AutomationMatcher.match('example.com', automations), isNull);
   });
 
-  test('VaultRepository persists Drift history, secure API key, and SAF backup', () async {
-    await vaultRepo.saveVirusTotalApiKey('secret-vt-key');
-    final prefs = await vaultRepo.getPreferences();
-    expect(prefs.hasVirusTotalKey, isTrue);
+  test(
+    'VaultRepository persists Drift history, secure API key, and SAF backup',
+    () async {
+      await vaultRepo.saveVirusTotalApiKey('secret-vt-key');
+      final prefs = await vaultRepo.getPreferences();
+      expect(prefs.hasVirusTotalKey, isTrue);
 
-    await vaultRepo.savePreferences(
-      prefs.copyWith(
-        applyClearUrls: false,
-        autoUnshortenShorteners: true,
-        themeMode: AppThemeMode.dark,
-      ),
-    );
-    await vaultRepo.saveCustomRule(
-      const CustomRule(id: 'r1', name: 'Test', pattern: 'bad.test'),
-    );
-    await vaultRepo.saveAutomation(
-      const DomainAutomation(
-        id: 'a1',
-        domain: 'blocked.test',
-        action: AutomationAction.block,
-      ),
-    );
-    await vaultRepo.recordHistory(
-      InspectionHistoryEntry(
-        id: 'h1',
-        originalUrl: 'https://bit.ly/1',
-        activeUrl: 'https://example.com',
-        riskLevel: RiskLevel.low,
-        timestamp: DateTime(2026, 12, 7),
-      ),
-    );
+      await vaultRepo.savePreferences(
+        prefs.copyWith(
+          applyClearUrls: false,
+          autoUnshortenShorteners: true,
+          themeMode: ThemeMode.dark,
+        ),
+      );
+      await vaultRepo.saveCustomRule(
+        const CustomRule(id: 'r1', name: 'Test', pattern: 'bad.test'),
+      );
+      await vaultRepo.saveAutomation(
+        const DomainAutomation(
+          id: 'a1',
+          domain: 'blocked.test',
+          action: AutomationAction.block,
+        ),
+      );
+      await vaultRepo.recordHistory(
+        InspectionHistoryEntry(
+          id: 'h1',
+          originalUrl: 'https://bit.ly/1',
+          activeUrl: 'https://example.com',
+          riskLevel: RiskLevel.low,
+          timestamp: DateTime(2026, 12, 7),
+        ),
+      );
 
-    final exportedOk = await vaultRepo.exportBackupToFile();
-    expect(exportedOk, isTrue);
-    expect(bridge.exportedJson, isNotNull);
-    // Secret API key MUST NEVER be included in JSON backup.
-    expect(bridge.exportedJson, isNot(contains('secret-vt-key')));
+      final exportedOk = await vaultRepo.exportBackupToFile();
+      expect(exportedOk, isTrue);
+      expect(bridge.exportedJson, isNotNull);
+      // Secret API key MUST NEVER be included in JSON backup.
+      expect(bridge.exportedJson, isNot(contains('secret-vt-key')));
 
-    // Clear DB and restore via SAF import.
-    await vaultRepo.deleteCustomRule('r1');
-    await vaultRepo.deleteAutomation('a1');
-    final importedOk = await vaultRepo.importBackupFromFile();
-    expect(importedOk, isTrue);
+      // Clear DB and restore via SAF import.
+      await vaultRepo.deleteCustomRule('r1');
+      await vaultRepo.deleteAutomation('a1');
+      final importedOk = await vaultRepo.importBackupFromFile();
+      expect(importedOk, isTrue);
 
-    final restoredPrefs = await vaultRepo.getPreferences();
-    final restoredRules = await vaultRepo.getCustomRules();
-    final restoredAuto = await vaultRepo.getAutomations();
-    final history = await vaultRepo.getHistory();
+      final restoredPrefs = await vaultRepo.getPreferences();
+      final restoredRules = await vaultRepo.getCustomRules();
+      final restoredAuto = await vaultRepo.getAutomations();
+      final history = await vaultRepo.getHistory();
 
-    expect(restoredPrefs.applyClearUrls, isFalse);
-    expect(restoredPrefs.autoUnshortenShorteners, isTrue);
-    expect(restoredPrefs.themeMode, AppThemeMode.dark);
-    expect(restoredRules.single.pattern, 'bad.test');
-    expect(restoredAuto.single.domain, 'blocked.test');
-    expect(history.single.activeUrl, 'https://example.com');
-  });
+      expect(restoredPrefs.applyClearUrls, isFalse);
+      expect(restoredPrefs.autoUnshortenShorteners, isTrue);
+      expect(restoredPrefs.themeMode, AppThemeMode.dark);
+      expect(restoredRules.single.pattern, 'bad.test');
+      expect(restoredAuto.single.domain, 'blocked.test');
+      expect(history.single.activeUrl, 'https://example.com');
+    },
+  );
 }

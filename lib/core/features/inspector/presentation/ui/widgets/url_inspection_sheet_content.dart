@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../theme/app_theme.dart';
 import '../../../../../utils/app_button.dart';
-import '../../../../../utils/app_neumorphism.dart';
+import '../../../../../utils/neu_card.dart';
 import '../../../../../utils/app_split_button.dart';
 import '../../../../../utils/dimens.dart';
 import '../../../../vault/data/model/vault_models.dart';
@@ -195,7 +195,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
                 ...nativeApps.map(
                   (t) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: NeuSurface(
+                    child: NeuCard(
                       style: NeuStyle.raised,
                       radius: 14,
                       padding: const EdgeInsets.symmetric(
@@ -205,7 +205,11 @@ class UrlInspectionSheetContent extends StatelessWidget {
                       onTap: parsed.isValid ? () => onOpenTarget(t) : null,
                       child: ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: _buildTargetIcon(context, t, Icons.open_in_new),
+                        leading: _buildTargetIcon(
+                          context,
+                          t,
+                          Icons.open_in_new,
+                        ),
                         title: Text(t.label, style: typography.titleSmall),
                         subtitle: Text(
                           t.packageName,
@@ -235,7 +239,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
       children: [
         if (onQuickAlwaysOpenIn != null && primaryBrowser != null)
           Expanded(
-            child: NeuSurface(
+            child: NeuCard(
               style: NeuStyle.raised,
               radius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -269,7 +273,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
           const SizedBox(width: 10),
         if (onQuickBlockDomain != null)
           Expanded(
-            child: NeuSurface(
+            child: NeuCard(
               style: NeuStyle.raised,
               radius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -300,7 +304,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
   Widget _buildUrlCard(BuildContext context) {
     final colors = context.appColors;
     final typography = context.appTypography;
-    return NeuSurface(
+    return NeuCard(
       padding: const EdgeInsets.all(Dimens.mediumPadding),
       style: NeuStyle.pressed,
       child: Column(
@@ -317,7 +321,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               ),
               const Spacer(),
               if (diff.isShortener)
-                NeuSurface(
+                NeuCard(
                   style: NeuStyle.raised,
                   radius: 12,
                   padding: const EdgeInsets.symmetric(
@@ -393,7 +397,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
                     const SizedBox(height: 8),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: NeuSurface(
+                      child: NeuCard(
                         style: NeuStyle.raised,
                         color: colors.primary,
                         radius: 12,
@@ -456,7 +460,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
         ? colors.warning
         : (hasHits ? colors.error : colors.success);
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 14,
       padding: const EdgeInsets.all(12),
@@ -489,7 +493,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final typography = context.appTypography;
     final isBlock = automation.action == AutomationAction.block;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 14,
       padding: const EdgeInsets.all(12),
@@ -521,7 +525,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final colors = context.appColors;
     final typography = context.appTypography;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 18,
       padding: const EdgeInsets.all(Dimens.mediumPadding),
@@ -548,7 +552,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
             };
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: NeuSurface(
+              child: NeuCard(
                 style: NeuStyle.raised,
                 radius: 12,
                 padding: const EdgeInsets.all(12),
@@ -561,11 +565,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
                         color: severityColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(
-                        severityIcon,
-                        size: 16,
-                        color: severityColor,
-                      ),
+                      child: Icon(severityIcon, size: 16, color: severityColor),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -603,7 +603,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final typography = context.appTypography;
     final result = networkResult;
     if (result == null) {
-      return NeuSurface(
+      return NeuCard(
         style: NeuStyle.pressed,
         radius: 16,
         padding: const EdgeInsets.all(Dimens.mediumPadding),
@@ -624,7 +624,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
       );
     }
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 18,
       padding: const EdgeInsets.all(Dimens.mediumPadding),
@@ -640,7 +640,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (result.errorMessage != null) ...[
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.flat,
               color: colors.error.withValues(alpha: 0.12),
               radius: 12,
@@ -673,11 +673,11 @@ class UrlInspectionSheetContent extends StatelessWidget {
               final statusColor = h.statusCode >= 200 && h.statusCode < 300
                   ? colors.success
                   : (h.statusCode >= 300 && h.statusCode < 400
-                      ? colors.warning
-                      : colors.error);
+                        ? colors.warning
+                        : colors.error);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: NeuSurface(
+                child: NeuCard(
                   style: NeuStyle.raised,
                   radius: 12,
                   padding: const EdgeInsets.symmetric(
@@ -723,7 +723,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
           ],
           if (result.isNonHtmlDownload) ...[
             const SizedBox(height: 6),
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.flat,
               color: colors.error.withValues(alpha: 0.12),
               radius: 12,
@@ -762,7 +762,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: 8),
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.raised,
               radius: 14,
               padding: const EdgeInsets.all(12),
@@ -797,7 +797,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: 8),
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.raised,
               radius: 14,
               padding: const EdgeInsets.all(12),
@@ -838,7 +838,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: 8),
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.raised,
               radius: 14,
               padding: const EdgeInsets.all(12),
@@ -852,7 +852,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               style: typography.labelMedium.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: 8),
-            NeuSurface(
+            NeuCard(
               style: NeuStyle.raised,
               radius: 14,
               padding: const EdgeInsets.all(12),
@@ -937,7 +937,8 @@ class UrlInspectionSheetContent extends StatelessWidget {
   ) {
     final colors = context.appColors;
     final allTargets = [...browsers, ...nativeApps];
-    final primaryBrowser = _pickDefaultBrowser(browsers) ??
+    final primaryBrowser =
+        _pickDefaultBrowser(browsers) ??
         (allTargets.isNotEmpty ? allTargets.first : null);
     final canOpen = parsed.isValid && primaryBrowser != null;
 
@@ -961,7 +962,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               label: 'Copy URL',
               child: Tooltip(
                 message: 'Copy URL',
-                child: NeuSurface(
+                child: NeuCard(
                   style: NeuStyle.raised,
                   radius: 16,
                   padding: const EdgeInsets.all(14),
@@ -991,7 +992,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
               label: 'Share URL',
               child: Tooltip(
                 message: 'Share URL',
-                child: NeuSurface(
+                child: NeuCard(
                   style: NeuStyle.raised,
                   radius: 16,
                   padding: const EdgeInsets.all(14),
@@ -1074,11 +1075,8 @@ class UrlInspectionSheetContent extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => Icon(
-          fallback,
-          size: size * 0.7,
-          color: context.appColors.primary,
-        ),
+        errorBuilder: (_, _, _) =>
+            Icon(fallback, size: size * 0.7, color: context.appColors.primary),
       ),
     );
   }
@@ -1108,7 +1106,7 @@ class _CollapsibleComponentsSectionState
     final typography = context.appTypography;
     final parsed = widget.parsed;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 18,
       child: Column(
@@ -1203,7 +1201,7 @@ class _CollapsibleComponentsSectionState
                               ),
                             ),
                             const SizedBox(width: 8),
-                            NeuSurface(
+                            NeuCard(
                               style: NeuStyle.raised,
                               radius: 10,
                               padding: const EdgeInsets.all(6),

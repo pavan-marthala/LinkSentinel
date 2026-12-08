@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/app_button.dart';
-import '../../../../utils/app_neumorphism.dart';
+import '../../../../utils/neu_card.dart';
 import '../../../../utils/dimens.dart';
 import '../../../../utils/neu_switch.dart';
 import '../../../inspector/data/model/inspection_models.dart';
@@ -158,7 +158,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.pressed,
                 radius: 14,
                 padding: const EdgeInsets.symmetric(
@@ -194,7 +194,7 @@ class _HistorySheetState extends State<_HistorySheet> {
                           final entry = filtered[idx];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: NeuSurface(
+                            child: NeuCard(
                               style: NeuStyle.raised,
                               radius: 14,
                               padding: const EdgeInsets.all(12),
@@ -338,7 +338,7 @@ class _CustomRulesSheetState extends State<_CustomRulesSheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.pressed,
                 radius: 16,
                 padding: const EdgeInsets.all(12),
@@ -409,7 +409,7 @@ class _CustomRulesSheetState extends State<_CustomRulesSheet> {
                           final rule = state.customRules[idx];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: NeuSurface(
+                            child: NeuCard(
                               style: NeuStyle.raised,
                               radius: 14,
                               padding: const EdgeInsets.all(12),
@@ -554,7 +554,7 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                 ],
               ),
               const SizedBox(height: 8),
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.pressed,
                 radius: 16,
                 padding: const EdgeInsets.all(12),
@@ -678,7 +678,7 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                           final item = state.automations[idx];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: NeuSurface(
+                            child: NeuCard(
                               style: NeuStyle.raised,
                               radius: 14,
                               padding: const EdgeInsets.all(12),
@@ -784,7 +784,7 @@ class _RulesetUpdaterSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                NeuSurface(
+                NeuCard(
                   style: NeuStyle.pressed,
                   radius: 16,
                   padding: const EdgeInsets.all(14),
@@ -921,7 +921,7 @@ class _BackupRestoreSheet extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                NeuSurface(
+                NeuCard(
                   style: NeuStyle.pressed,
                   radius: 16,
                   padding: const EdgeInsets.all(14),

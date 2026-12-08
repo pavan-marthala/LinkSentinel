@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'app_neumorphism.dart';
+import 'neu_card.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -37,7 +37,7 @@ class AppButton extends StatelessWidget {
         ? const Color(0xFF282B4A)
         : context.appColors.vanilla;
 
-    final buttonContent = NeuSurface(
+    final buttonContent = NeuCard(
       style: neuStyle,
       color: color,
       radius: borderRadius,
@@ -56,10 +56,7 @@ class AppButton extends StatelessWidget {
             ),
             const SizedBox(width: 12),
           ],
-          if (!isLoading && icon != null) ...[
-            icon!,
-            const SizedBox(width: 8),
-          ],
+          if (!isLoading && icon != null) ...[icon!, const SizedBox(width: 8)],
           Flexible(
             child: Text(
               text,

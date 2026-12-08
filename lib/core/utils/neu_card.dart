@@ -1,7 +1,7 @@
 import 'package:link_sentinel/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How a [NeuSurface] looks.
+/// How a [NeuCard] looks.
 enum NeuStyle {
   /// Pops out of the page: dark shadow bottom-right, light shadow top-left.
   raised,
@@ -13,20 +13,8 @@ enum NeuStyle {
   flat,
 }
 
-/// Soft UI (neumorphism) surface that reads its colours from [AppColors].
-///
-/// ```dart
-/// NeuSurface(                       // card
-///   padding: const EdgeInsets.all(16),
-///   child: Text('bit.ly/3xYzAb'),
-/// )
-///
-/// NeuSurface(style: NeuStyle.pressed, ...)   // URL box, input, safety list
-/// NeuSurface(color: context.appColors.vanilla, radius: 999, ...) // chip
-/// NeuSurface(color: context.appColors.primary, ...)              // primary button
-/// ```
-class NeuSurface extends StatelessWidget {
-  const NeuSurface({
+class NeuCard extends StatelessWidget {
+  const NeuCard({
     super.key,
     required this.child,
     this.style = NeuStyle.raised,

@@ -10,7 +10,7 @@ sealed class HomeEvent with _$HomeEvent {
       ToggleUnwrapWrappersEvent;
   const factory HomeEvent.toggleAutoUnshorten(bool enabled) =
       ToggleAutoUnshortenEvent;
-  const factory HomeEvent.changeThemeMode(AppThemeMode mode) =
+  const factory HomeEvent.changeThemeMode(ThemeMode mode) =
       ChangeThemeModeEvent;
   const factory HomeEvent.saveVirusTotalKey(String? apiKey) =
       SaveVirusTotalKeyEvent;

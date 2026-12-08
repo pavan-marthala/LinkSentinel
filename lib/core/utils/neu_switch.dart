@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'app_neumorphism.dart';
+import 'neu_card.dart';
 
 /// Soft-UI (neumorphic) toggle switch with a recessed track and raised sliding thumb.
 class NeuSwitch extends StatelessWidget {
@@ -36,7 +36,7 @@ class NeuSwitch extends StatelessWidget {
           child: SizedBox(
             width: width,
             height: height,
-            child: NeuSurface(
+            child: NeuCard(
               style: NeuStyle.pressed,
               radius: 999,
               distance: 4,
@@ -50,7 +50,7 @@ class NeuSwitch extends StatelessWidget {
                 child: SizedBox(
                   width: thumbSize,
                   height: thumbSize,
-                  child: NeuSurface(
+                  child: NeuCard(
                     style: NeuStyle.raised,
                     radius: 999,
                     distance: 3,

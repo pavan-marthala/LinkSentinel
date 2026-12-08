@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'app_neumorphism.dart';
+import 'neu_card.dart';
 
 class SplitDropdownItem<T> {
   const SplitDropdownItem({
@@ -48,7 +48,7 @@ class AppSplitButton<T> extends StatelessWidget {
         ? const Color(0xFF282B4A)
         : colors.vanilla;
 
-    return NeuSurface(
+    return NeuCard(
       style: enabled ? NeuStyle.raised : NeuStyle.flat,
       color: enabled ? color : colors.surfaceDark,
       radius: borderRadius,

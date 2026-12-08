@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:injectable/injectable.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../inspector/data/data_source/platform_bridge.dart';
 import '../../../inspector/data/model/inspection_models.dart';
@@ -212,7 +213,7 @@ class VaultRepository {
       final current = await getPreferences();
       final themeStr = prefsMap['themeMode'] as String?;
       final mode = themeStr != null
-          ? AppThemeMode.values.firstWhere(
+          ? ThemeMode.values.firstWhere(
               (m) => m.name == themeStr,
               orElse: () => current.themeMode,
             )

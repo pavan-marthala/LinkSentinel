@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../../theme/app_theme.dart';
-import '../../../../utils/app_neumorphism.dart';
+import '../../../../utils/neu_card.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -52,7 +52,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  NeuSurface(
+                  NeuCard(
                     style: NeuStyle.raised,
                     radius: 14,
                     padding: const EdgeInsets.all(10),
@@ -64,7 +64,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: NeuSurface(
+                    child: NeuCard(
                       style: NeuStyle.raised,
                       radius: 14,
                       padding: const EdgeInsets.symmetric(

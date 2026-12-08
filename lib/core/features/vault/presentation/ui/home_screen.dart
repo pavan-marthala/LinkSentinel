@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../theme/app_theme.dart';
 import '../../../../utils/app_button.dart';
-import '../../../../utils/app_neumorphism.dart';
+import '../../../../utils/neu_card.dart';
 import '../../../../utils/dimens.dart';
 import '../../../../utils/neu_switch.dart';
 import '../../../inspector/presentation/ui/intercept_screen.dart';
@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 label: const Text('Get Free API Key'),
               ),
               const SizedBox(height: 8),
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.pressed,
                 radius: 14,
                 padding: const EdgeInsets.symmetric(
@@ -244,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 actions: [
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: NeuSurface(
+                    child: NeuCard(
                       style: NeuStyle.raised,
                       radius: 12,
                       distance: 3,
@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     padding: const EdgeInsets.only(right: 16),
                     child: Tooltip(
                       message: 'About & Attributions',
-                      child: NeuSurface(
+                      child: NeuCard(
                         style: NeuStyle.raised,
                         radius: 12,
                         distance: 3,
@@ -354,14 +354,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final colors = context.appColors;
     final typography = context.appTypography;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
       padding: const EdgeInsets.all(Dimens.largePadding),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          NeuSurface(
+          NeuCard(
             style: NeuStyle.pressed,
             radius: 16,
             distance: 4,
@@ -422,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final colors = context.appColors;
     final typography = context.appTypography;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
       padding: const EdgeInsets.all(Dimens.largePadding),
@@ -431,7 +431,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           Text('Inspect a URL', style: typography.titleMedium),
           const SizedBox(height: Dimens.mediumPadding),
-          NeuSurface(
+          NeuCard(
             style: NeuStyle.pressed,
             radius: 16,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -463,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(width: 8),
                 Tooltip(
                   message: 'Paste from clipboard',
-                  child: NeuSurface(
+                  child: NeuCard(
                     style: NeuStyle.raised,
                     radius: 10,
                     distance: 3,
@@ -483,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const SizedBox(height: Dimens.mediumPadding),
           Row(
             children: [
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.raised,
                 radius: 14,
                 padding: const EdgeInsets.symmetric(
@@ -539,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final typography = context.appTypography;
     final recent = history.take(3).toList();
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.pressed,
       radius: 20,
       padding: const EdgeInsets.all(Dimens.largePadding),
@@ -558,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   style: typography.bodySmall,
                 ),
               ),
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.raised,
                 radius: 10,
                 distance: 3,
@@ -583,7 +583,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ...recent.map(
               (entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: NeuSurface(
+                child: NeuCard(
                   style: NeuStyle.raised,
                   radius: 12,
                   padding: const EdgeInsets.symmetric(
@@ -624,7 +624,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   ) {
     final typography = context.appTypography;
 
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
       padding: const EdgeInsets.symmetric(
@@ -647,7 +647,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             context,
             icon: Icons.link_off_rounded,
             title: 'Unwrap redirect wrappers',
-            subtitle: 'Extract Google, Facebook, and SafeLinks targets locally.',
+            subtitle:
+                'Extract Google, Facebook, and SafeLinks targets locally.',
             value: prefs.unwrapWrappers,
             onChanged: (v) => homeBloc.add(ToggleUnwrapWrappersEvent(v)),
           ),
@@ -670,11 +671,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  children: AppThemeMode.values.map((mode) {
+                  children: ThemeMode.values.map((mode) {
                     final label = switch (mode) {
-                      AppThemeMode.system => 'System',
-                      AppThemeMode.light => 'Light',
-                      AppThemeMode.dark => 'Dark',
+                      ThemeMode.system => 'System',
+                      ThemeMode.light => 'Light',
+                      ThemeMode.dark => 'Dark',
                     };
                     return ChoiceChip(
                       label: Text(label),
@@ -707,7 +708,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          NeuSurface(
+          NeuCard(
             style: NeuStyle.pressed,
             radius: 12,
             distance: 3,
@@ -739,7 +740,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     VaultState vaultState,
   ) {
     final cacheInfo = vaultState.rulesetCacheInfo;
-    return NeuSurface(
+    return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
       padding: const EdgeInsets.all(Dimens.mediumPadding),
@@ -787,11 +788,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildBackupAndAboutSection(
-    BuildContext context,
-    HomeBloc homeBloc,
-  ) {
-    return NeuSurface(
+  Widget _buildBackupAndAboutSection(BuildContext context, HomeBloc homeBloc) {
+    return NeuCard(
       style: NeuStyle.raised,
       radius: 22,
       padding: const EdgeInsets.all(Dimens.mediumPadding),
@@ -839,7 +837,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           child: Row(
             children: [
-              NeuSurface(
+              NeuCard(
                 style: NeuStyle.pressed,
                 radius: 12,
                 distance: 3,

@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart';
+
 import '../../../inspector/data/model/inspection_models.dart';
 
 enum AppThemeMode { system, light, dark }
@@ -7,21 +9,21 @@ class AppPreferencesData {
     this.applyClearUrls = true,
     this.unwrapWrappers = true,
     this.autoUnshortenShorteners = false,
-    this.themeMode = AppThemeMode.system,
+    this.themeMode = ThemeMode.system,
     this.hasVirusTotalKey = false,
   });
 
   final bool applyClearUrls;
   final bool unwrapWrappers;
   final bool autoUnshortenShorteners;
-  final AppThemeMode themeMode;
+  final ThemeMode themeMode;
   final bool hasVirusTotalKey;
 
   AppPreferencesData copyWith({
     bool? applyClearUrls,
     bool? unwrapWrappers,
     bool? autoUnshortenShorteners,
-    AppThemeMode? themeMode,
+    ThemeMode? themeMode,
     bool? hasVirusTotalKey,
   }) {
     return AppPreferencesData(

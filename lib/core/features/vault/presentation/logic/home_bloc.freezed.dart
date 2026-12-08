@@ -141,7 +141,7 @@ return openExternalUrl(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refreshDefaultBrowser,TResult Function()?  requestDefaultBrowser,TResult Function( bool enabled)?  toggleClearUrls,TResult Function( bool enabled)?  toggleUnwrapWrappers,TResult Function( bool enabled)?  toggleAutoUnshorten,TResult Function( AppThemeMode mode)?  changeThemeMode,TResult Function( String? apiKey)?  saveVirusTotalKey,TResult Function( String url)?  openExternalUrl,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refreshDefaultBrowser,TResult Function()?  requestDefaultBrowser,TResult Function( bool enabled)?  toggleClearUrls,TResult Function( bool enabled)?  toggleUnwrapWrappers,TResult Function( bool enabled)?  toggleAutoUnshorten,TResult Function( ThemeMode mode)?  changeThemeMode,TResult Function( String? apiKey)?  saveVirusTotalKey,TResult Function( String url)?  openExternalUrl,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case LoadHomeEvent() when load != null:
 return load();case RefreshDefaultBrowserEvent() when refreshDefaultBrowser != null:
@@ -170,7 +170,7 @@ return openExternalUrl(_that.url);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refreshDefaultBrowser,required TResult Function()  requestDefaultBrowser,required TResult Function( bool enabled)  toggleClearUrls,required TResult Function( bool enabled)  toggleUnwrapWrappers,required TResult Function( bool enabled)  toggleAutoUnshorten,required TResult Function( AppThemeMode mode)  changeThemeMode,required TResult Function( String? apiKey)  saveVirusTotalKey,required TResult Function( String url)  openExternalUrl,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refreshDefaultBrowser,required TResult Function()  requestDefaultBrowser,required TResult Function( bool enabled)  toggleClearUrls,required TResult Function( bool enabled)  toggleUnwrapWrappers,required TResult Function( bool enabled)  toggleAutoUnshorten,required TResult Function( ThemeMode mode)  changeThemeMode,required TResult Function( String? apiKey)  saveVirusTotalKey,required TResult Function( String url)  openExternalUrl,}) {final _that = this;
 switch (_that) {
 case LoadHomeEvent():
 return load();case RefreshDefaultBrowserEvent():
@@ -195,7 +195,7 @@ return openExternalUrl(_that.url);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refreshDefaultBrowser,TResult? Function()?  requestDefaultBrowser,TResult? Function( bool enabled)?  toggleClearUrls,TResult? Function( bool enabled)?  toggleUnwrapWrappers,TResult? Function( bool enabled)?  toggleAutoUnshorten,TResult? Function( AppThemeMode mode)?  changeThemeMode,TResult? Function( String? apiKey)?  saveVirusTotalKey,TResult? Function( String url)?  openExternalUrl,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refreshDefaultBrowser,TResult? Function()?  requestDefaultBrowser,TResult? Function( bool enabled)?  toggleClearUrls,TResult? Function( bool enabled)?  toggleUnwrapWrappers,TResult? Function( bool enabled)?  toggleAutoUnshorten,TResult? Function( ThemeMode mode)?  changeThemeMode,TResult? Function( String? apiKey)?  saveVirusTotalKey,TResult? Function( String url)?  openExternalUrl,}) {final _that = this;
 switch (_that) {
 case LoadHomeEvent() when load != null:
 return load();case RefreshDefaultBrowserEvent() when refreshDefaultBrowser != null:
@@ -521,7 +521,7 @@ class ChangeThemeModeEvent implements HomeEvent {
   const ChangeThemeModeEvent(this.mode);
   
 
- final  AppThemeMode mode;
+ final  ThemeMode mode;
 
 /// Create a copy of HomeEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -555,7 +555,7 @@ abstract mixin class $ChangeThemeModeEventCopyWith<$Res> implements $HomeEventCo
   factory $ChangeThemeModeEventCopyWith(ChangeThemeModeEvent value, $Res Function(ChangeThemeModeEvent) _then) = _$ChangeThemeModeEventCopyWithImpl;
 @useResult
 $Res call({
- AppThemeMode mode
+ ThemeMode mode
 });
 
 
@@ -575,7 +575,7 @@ class _$ChangeThemeModeEventCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? mode = null,}) {
   return _then(ChangeThemeModeEvent(
 null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as AppThemeMode,
+as ThemeMode,
   ));
 }
 

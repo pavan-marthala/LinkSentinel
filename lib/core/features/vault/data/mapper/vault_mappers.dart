@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../database/app_database.dart';
 import '../../../inspector/data/model/inspection_models.dart';
@@ -9,9 +10,9 @@ class VaultMappers {
     UserPreferencesTableData row, {
     required bool hasVirusTotalKey,
   }) {
-    final mode = AppThemeMode.values.firstWhere(
+    final mode = ThemeMode.values.firstWhere(
       (m) => m.name == row.themeMode,
-      orElse: () => AppThemeMode.system,
+      orElse: () => ThemeMode.system,
     );
     return AppPreferencesData(
       applyClearUrls: row.applyClearUrls,
@@ -34,9 +35,7 @@ class VaultMappers {
     );
   }
 
-  static InspectionHistoryEntry historyFromDb(
-    InspectionHistoryTableData row,
-  ) {
+  static InspectionHistoryEntry historyFromDb(InspectionHistoryTableData row) {
     final level = RiskLevel.values.firstWhere(
       (l) => l.name == row.riskLevel,
       orElse: () => RiskLevel.low,
@@ -99,9 +98,7 @@ class VaultMappers {
     );
   }
 
-  static DomainAutomationsTableCompanion automationToDb(
-    DomainAutomation item,
-  ) {
+  static DomainAutomationsTableCompanion automationToDb(DomainAutomation item) {
     return DomainAutomationsTableCompanion(
       id: Value(item.id),
       domain: Value(item.domain),

@@ -35,7 +35,8 @@ class _LinkSentinelAppState extends State<LinkSentinelApp> {
     super.initState();
     final platformRoute =
         WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    final initialLocation = widget.initialRouteOverride ??
+    final initialLocation =
+        widget.initialRouteOverride ??
         (platformRoute == AppRoutes.intercept
             ? AppRoutes.intercept
             : AppRoutes.home);
@@ -78,17 +79,12 @@ class _LinkSentinelAppState extends State<LinkSentinelApp> {
         buildWhen: (prev, curr) =>
             prev.preferences.themeMode != curr.preferences.themeMode,
         builder: (context, homeState) {
-          final themeMode = switch (homeState.preferences.themeMode) {
-            AppThemeMode.system => ThemeMode.system,
-            AppThemeMode.light => ThemeMode.light,
-            AppThemeMode.dark => ThemeMode.dark,
-          };
           return MaterialApp.router(
             routerConfig: _goRouter,
             title: 'LinkSentinel',
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
-            themeMode: themeMode,
+            themeMode: homeState.preferences.themeMode,
             debugShowCheckedModeBanner: false,
           );
         },
