@@ -1,7 +1,9 @@
 package com.pk.link_sentinel
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs
 import io.flutter.embedding.engine.FlutterEngine
@@ -20,6 +22,12 @@ class LinkInterceptorActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         initialUrl = extractUrl(intent)
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply {
+                blurBehindRadius = 44
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
