@@ -224,6 +224,23 @@ void main() {
       expect(restoredRules.single.pattern, 'bad.test');
       expect(restoredAuto.single.domain, 'blocked.test');
       expect(history.single.activeUrl, 'https://example.com');
+
+      // Saving a second automation for the same domain (with scheme/case) replaces the duplicate.
+      await vaultRepo.saveAutomation(
+        DomainAutomation(
+          id: 'a2',
+          domain: 'https://Blocked.Test/path',
+          action: AutomationAction.openTarget,
+          targetPackage: 'com.sec.android.app.sbrowser',
+          targetLabel: 'Samsung Internet',
+          createdAt: DateTime(2026),
+        ),
+      );
+      final deduped = await vaultRepo.getAutomations();
+      expect(deduped.length, 1);
+      expect(deduped.single.id, 'a2');
+      expect(deduped.single.domain, 'blocked.test');
+      expect(deduped.single.targetPackage, 'com.sec.android.app.sbrowser');
     },
   );
 }

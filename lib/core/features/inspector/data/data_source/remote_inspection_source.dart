@@ -210,7 +210,12 @@ class RemoteInspectionSource {
       );
     }
 
-    final id = base64Url.encode(utf8.encode(url)).replaceAll('=', '');
+    final parsed = Uri.tryParse(url.trim());
+    final lookupUrl =
+        (parsed != null && parsed.hasScheme && parsed.host.isNotEmpty)
+        ? '${parsed.scheme}://${parsed.host}'
+        : url.trim();
+    final id = base64Url.encode(utf8.encode(lookupUrl)).replaceAll('=', '');
     final endpoint = Uri.parse('$virusTotalBaseUrl/urls/$id');
     final client = HttpClient()..connectionTimeout = timeout;
 
@@ -226,7 +231,8 @@ class RemoteInspectionSource {
       }
       if (response.statusCode == 429) {
         return const VirusTotalResult(
-          errorMessage: 'VirusTotal rate limit exceeded (429). Try again shortly.',
+          errorMessage:
+              'VirusTotal rate limit exceeded (429). Try again shortly.',
         );
       }
       if (response.statusCode != 200) {
@@ -303,9 +309,8 @@ class RemoteInspectionSource {
   static Future<List<String>> _lookupIps(String host) async {
     if (host.isEmpty) return const [];
     try {
-      final addrs = await InternetAddress.lookup(
-        host,
-      ).timeout(const Duration(seconds: 3));
+      final addrs = await InternetAddress.lookup(host)
+          .timeout(const Duration(seconds: 3));
       return addrs.map((a) => a.address).toSet().toList();
     } catch (_) {
       return const [];

@@ -133,7 +133,9 @@ void main() {
   });
 
   test('VirusTotal lookup parses stats and handles 429', () async {
+    String? requestedPath;
     server.listen((HttpRequest req) async {
+      requestedPath = req.uri.path;
       if (req.headers.value('x-apikey') == 'rate-limit') {
         req.response.statusCode = 429;
         await req.response.close();
@@ -150,9 +152,10 @@ void main() {
       virusTotalBaseUrl: 'http://127.0.0.1:$port',
     );
     final res = await source.scanVirusTotal(
-      url: 'https://example.com',
+      url: 'https://www.tango.me/telugupriya04?ref_id=SdwY3o9Y',
       apiKey: 'valid-key',
     );
+    expect(requestedPath, '/urls/aHR0cHM6Ly93d3cudGFuZ28ubWU');
     expect(res.malicious, 2);
     expect(res.suspicious, 1);
     expect(res.totalDetections, 3);

@@ -450,26 +450,64 @@ class _AutomationsSheet extends StatefulWidget {
 
 class _AutomationsSheetState extends State<_AutomationsSheet> {
   final _domainCtrl = TextEditingController();
-  AutomationAction _action = AutomationAction.block;
   HandoffTarget? _selectedTarget;
   bool _autoOpen = false;
+  String? _validationError;
 
-  void _add(List<HandoffTarget> browsers) {
-    final domain = _domainCtrl.text.trim();
-    if (domain.isEmpty) return;
-    final target = _action == AutomationAction.openTarget
-        ? (_selectedTarget ?? (browsers.isNotEmpty ? browsers.first : null))
-        : null;
+  String _normalizeDomain(String raw) {
+    var trimmed = raw.trim().toLowerCase();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.contains('://')) {
+      final parsed = Uri.tryParse(trimmed);
+      if (parsed != null && parsed.host.isNotEmpty) {
+        trimmed = parsed.host.toLowerCase();
+      }
+    } else if (trimmed.contains('/')) {
+      trimmed = trimmed.split('/').first;
+    }
+    return trimmed.replaceAll(RegExp(r'\.+$'), '');
+  }
 
+  void _add(List<HandoffTarget> browsers, List<DomainAutomation> existing) {
+    final domain = _normalizeDomain(_domainCtrl.text);
+    if (domain.isEmpty) {
+      setState(() => _validationError = 'Enter a domain such as google.com.');
+      return;
+    }
+    if (domain.contains(' ') || !domain.contains('.')) {
+      setState(
+        () => _validationError = 'Enter a valid domain (e.g. google.com).',
+      );
+      return;
+    }
+    final duplicate = existing.any(
+      (a) => _normalizeDomain(a.domain) == domain,
+    );
+    if (duplicate) {
+      setState(
+        () => _validationError =
+            'An automation for $domain already exists. Delete it below to replace.',
+      );
+      return;
+    }
+
+    final target =
+        _selectedTarget ?? (browsers.isNotEmpty ? browsers.first : null);
+    if (target == null) {
+      setState(() => _validationError = 'No installed browsers found.');
+      return;
+    }
+
+    setState(() => _validationError = null);
     context.read<VaultBloc>().add(
       SaveAutomationEvent(
         DomainAutomation(
           id: DateTime.now().microsecondsSinceEpoch.toString(),
           domain: domain,
-          action: _action,
-          targetPackage: target?.packageName,
-          targetLabel: target?.label,
-          autoOpen: _action == AutomationAction.openTarget && _autoOpen,
+          action: AutomationAction.openTarget,
+          targetPackage: target.packageName,
+          targetLabel: target.label,
+          autoOpen: _autoOpen,
           createdAt: DateTime.now(),
         ),
       ),
@@ -512,11 +550,12 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                     onPressed: () => _showFeatureInfoDialog(
                       context,
                       title: 'Per-Domain Automations',
-                      whatItIs: 'Automatic rules that remember what you want to do whenever a link from a specific website arrives.',
+                      whatItIs:
+                          'Browser preferences for specific websites. Whenever a matching link arrives, LinkSentinel sets your chosen browser as the default open button.',
                       howToUse:
-                          '• Block: Flags the domain as Critical so you never open it by mistake.\n'
-                          '• Always Open With: Pick a browser (e.g. Firefox or Brave) and optionally turn on "Auto-open after cleaning".',
-                      whyItHelps: 'Saves taps for trusted sites while still stripping tracking parameters—and automatically pauses if a High/Critical risk is detected.',
+                          'Enter a domain (e.g. google.com), pick your preferred browser, and optionally turn on "Auto-open after cleaning".\n\nTo block or warn about a domain instead, use Custom Rules (Blocklist).',
+                      whyItHelps:
+                          'Saves taps for trusted sites while still stripping tracking parameters—and automatically pauses if a High/Critical risk is detected.',
                     ),
                     icon: Icon(
                       Icons.info_outline_rounded,
@@ -540,6 +579,11 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                   children: [
                     TextField(
                       controller: _domainCtrl,
+                      onChanged: (_) {
+                        if (_validationError != null) {
+                          setState(() => _validationError = null);
+                        }
+                      },
                       decoration: const InputDecoration(
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
@@ -547,32 +591,21 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                         filled: false,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
-                        hintText: 'Domain (e.g. github.com or youtube.com)',
+                        hintText: 'Domain (e.g. google.com or github.com)',
                       ),
                     ),
+                    if (_validationError != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        _validationError!,
+                        style: typography.bodySmall.copyWith(
+                          color: colors.error,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        ChoiceChip(
-                          label: const Text('Block'),
-                          selected: _action == AutomationAction.block,
-                          onSelected: (_) =>
-                              setState(() => _action = AutomationAction.block),
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: const Text('Always Open With'),
-                          selected: _action == AutomationAction.openTarget,
-                          onSelected: (_) => setState(
-                            () => _action = AutomationAction.openTarget,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_action == AutomationAction.openTarget) ...[
-                      const SizedBox(height: 10),
-                      if (browsers.isNotEmpty)
-                        DropdownButtonFormField<HandoffTarget>(
+                    if (browsers.isNotEmpty)
+                      DropdownButtonFormField<HandoffTarget>(
                           initialValue: currentTarget,
                           decoration: const InputDecoration(
                             labelText: 'Target Browser',
@@ -622,7 +655,6 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                           ),
                         ],
                       ),
-                    ],
                     const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerRight,
@@ -634,7 +666,7 @@ class _AutomationsSheetState extends State<_AutomationsSheet> {
                           vertical: 10,
                         ),
                         borderRadius: 12,
-                        onPressed: () => _add(browsers),
+                        onPressed: () => _add(browsers, state.automations),
                       ),
                     ),
                   ],

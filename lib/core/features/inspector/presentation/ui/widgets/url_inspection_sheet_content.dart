@@ -866,8 +866,15 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final colors = context.appColors;
     final allTargets = [...browsers, ...nativeApps];
     final primaryBrowser =
+        _pickPreferredTarget(allTargets) ??
         _pickDefaultBrowser(browsers) ??
         (allTargets.isNotEmpty ? allTargets.first : null);
+    final orderedTargets = primaryBrowser == null
+        ? allTargets
+        : [
+            primaryBrowser,
+            ...allTargets.where((t) => t.packageName != primaryBrowser.packageName),
+          ];
     final canOpen = parsed.isValid && primaryBrowser != null;
 
     return Container(
@@ -951,7 +958,7 @@ class UrlInspectionSheetContent extends StatelessWidget {
                         size: 20,
                       )
                     : null,
-                items: allTargets
+                items: orderedTargets
                     .map(
                       (t) => SplitDropdownItem<HandoffTarget>(
                         value: t,
@@ -976,6 +983,21 @@ class UrlInspectionSheetContent extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  HandoffTarget? _pickPreferredTarget(List<HandoffTarget> allTargets) {
+    final auto = matchedAutomation;
+    if (auto == null ||
+        !auto.enabled ||
+        auto.action != AutomationAction.openTarget ||
+        auto.targetPackage == null ||
+        auto.targetPackage!.isEmpty) {
+      return null;
+    }
+    for (final target in allTargets) {
+      if (target.packageName == auto.targetPackage) return target;
+    }
+    return null;
   }
 
   HandoffTarget? _pickDefaultBrowser(List<HandoffTarget> browsers) {

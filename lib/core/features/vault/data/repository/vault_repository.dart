@@ -97,8 +97,33 @@ class VaultRepository {
     return rows.map(VaultMappers.automationFromDb).toList();
   }
 
-  Future<void> saveAutomation(DomainAutomation item) =>
-      _local.upsertAutomation(VaultMappers.automationToDb(item));
+  Future<void> saveAutomation(DomainAutomation item) async {
+    final normalizedDomain = normalizeAutomationDomain(item.domain);
+    final normalizedItem = item.copyWith(domain: normalizedDomain);
+    final existing = await _local.getAutomations();
+    for (final row in existing) {
+      if (row.domain.trim().toLowerCase() == normalizedDomain &&
+          row.id != normalizedItem.id) {
+        await _local.deleteAutomation(row.id);
+      }
+    }
+    await _local.upsertAutomation(VaultMappers.automationToDb(normalizedItem));
+  }
+
+  /// Normalizes a domain or pasted URL (e.g. `https://Google.com/path` -> `google.com`).
+  static String normalizeAutomationDomain(String raw) {
+    var trimmed = raw.trim().toLowerCase();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.contains('://')) {
+      final parsed = Uri.tryParse(trimmed);
+      if (parsed != null && parsed.host.isNotEmpty) {
+        trimmed = parsed.host.toLowerCase();
+      }
+    } else if (trimmed.contains('/')) {
+      trimmed = trimmed.split('/').first;
+    }
+    return trimmed.replaceAll(RegExp(r'\.+$'), '');
+  }
 
   Future<void> deleteAutomation(String id) => _local.deleteAutomation(id);
 

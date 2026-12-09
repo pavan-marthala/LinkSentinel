@@ -5,13 +5,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:link_sentinel/core/database/app_database.dart';
+import 'package:link_sentinel/core/features/inspector/data/data_source/local_inspection_engine.dart';
 import 'package:link_sentinel/core/features/inspector/data/data_source/platform_bridge.dart';
 import 'package:link_sentinel/core/features/inspector/data/data_source/remote_inspection_source.dart';
 import 'package:link_sentinel/core/features/inspector/data/model/inspection_models.dart';
 import 'package:link_sentinel/core/features/inspector/data/repository/inspector_repository.dart';
 import 'package:link_sentinel/core/features/inspector/presentation/logic/intercept_bloc.dart';
 import 'package:link_sentinel/core/features/inspector/presentation/ui/intercept_screen.dart';
+import 'package:link_sentinel/core/features/inspector/presentation/ui/widgets/url_inspection_sheet_content.dart';
 import 'package:link_sentinel/core/features/vault/data/data_source/vault_local_data_source.dart';
+import 'package:link_sentinel/core/features/vault/data/model/vault_models.dart';
 import 'package:link_sentinel/core/features/vault/data/repository/vault_repository.dart';
 import 'package:link_sentinel/core/features/vault/presentation/logic/home_bloc.dart';
 import 'package:link_sentinel/core/features/vault/presentation/logic/vault_bloc.dart';
@@ -29,6 +32,7 @@ class FakePlatformBridge implements IPlatformBridge {
   bool dismissed = false;
   String? openedUrl;
   HandoffTarget? openedTarget;
+  List<HandoffTarget>? targetsOverride;
   final StreamController<String> _controller = StreamController<String>.broadcast();
 
   @override
@@ -42,14 +46,15 @@ class FakePlatformBridge implements IPlatformBridge {
 
   @override
   Future<List<HandoffTarget>> getAvailableTargets(String url) async {
-    return const [
-      HandoffTarget(
-        label: 'Firefox',
-        packageName: 'org.mozilla.firefox',
-        activityName: 'org.mozilla.firefox.App',
-        isBrowser: true,
-      ),
-    ];
+    return targetsOverride ??
+        const [
+          HandoffTarget(
+            label: 'Firefox',
+            packageName: 'org.mozilla.firefox',
+            activityName: 'org.mozilla.firefox.App',
+            isBrowser: true,
+          ),
+        ];
   }
 
   @override
@@ -186,6 +191,80 @@ void main() {
     expect(bridge.openedTarget?.packageName, 'org.mozilla.firefox');
   });
 
+  testWidgets(
+    'UrlInspectionSheetContent switches primary CTA to preferred automation browser',
+    (tester) async {
+      const url = 'https://google.com/search?q=linksentinel';
+      final parsed = UrlParser.parse(url);
+      const diff = UrlDiffResult(originalUrl: url, cleanedUrl: url);
+      final risk = RiskEvaluator.evaluate(parsed: parsed, diff: diff);
+      final scrollController = ScrollController();
+      final editController = TextEditingController(text: url);
+      final focusNode = FocusNode();
+      addTearDown(() {
+        scrollController.dispose();
+        editController.dispose();
+        focusNode.dispose();
+      });
+
+      const chrome = HandoffTarget(
+        label: 'Chrome Beta',
+        packageName: 'com.android.chrome',
+        activityName: 'com.google.android.apps.chrome.Main',
+        isBrowser: true,
+      );
+      const samsung = HandoffTarget(
+        label: 'Samsung Internet',
+        packageName: 'com.sec.android.app.sbrowser',
+        activityName: 'com.sec.android.app.sbrowser.SBrowserMainActivity',
+        isBrowser: true,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          home: Scaffold(
+            body: UrlInspectionSheetContent(
+              scrollController: scrollController,
+              activeUrl: url,
+              originalUrl: url,
+              parsed: parsed,
+              diff: diff,
+              risk: risk,
+              useCleaned: true,
+              editController: editController,
+              urlFocusNode: focusNode,
+              isInspectingNetwork: false,
+              networkResult: null,
+              matchedAutomation: DomainAutomation(
+                id: 'pref-1',
+                domain: 'google.com',
+                action: AutomationAction.openTarget,
+                targetPackage: 'com.sec.android.app.sbrowser',
+                targetLabel: 'Samsung Internet',
+                autoOpen: false,
+                createdAt: DateTime(2026),
+              ),
+              targets: const [chrome, samsung],
+              onToggleUseCleaned: (_) {},
+              onApplyEditedUrl: (_) {},
+              onRemoveQueryParam: (_) {},
+              onInspectDestination: () {},
+              onOpenTarget: (_) {},
+              onShareUrl: () {},
+              onDismiss: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Open Samsung Internet'), findsOneWidget);
+      expect(find.text('Open Chrome Beta'), findsNothing);
+    },
+  );
+
   testWidgets('NeuSwitch toggles value on tap', (tester) async {
     var current = false;
     await tester.pumpWidget(
@@ -239,8 +318,14 @@ void main() {
 
     expect(find.text('Not Set as Default Browser'), findsOneWidget);
     expect(find.text('Set as Default Browser'), findsOneWidget);
-    expect(find.text('PRIVACY & APPEARANCE'), findsOneWidget);
     expect(find.byType(NeuSwitch), findsNWidgets(3));
+
+    await tester.scrollUntilVisible(
+      find.text('RULES, AUTOMATIONS'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('RULES, AUTOMATIONS'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('RECENT INSPECTIONS'),

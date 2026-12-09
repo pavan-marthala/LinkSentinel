@@ -331,14 +331,22 @@ class InterceptBloc extends Bloc<InterceptEvent, InterceptState> {
     Emitter<InterceptState> emit,
   ) async {
     if (!state.parsed.isValid) return;
-    final automation = DomainAutomation(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      domain: state.parsed.host,
-      action: AutomationAction.block,
-      createdAt: DateTime.now(),
+    final host = state.parsed.host.toLowerCase();
+    final alreadyBlocked = _customRules.any(
+      (r) => !r.isRegex && r.pattern.trim().toLowerCase() == host,
     );
-    await _vaultRepository.saveAutomation(automation);
-    _automations = await _vaultRepository.getAutomations();
+    if (!alreadyBlocked) {
+      await _vaultRepository.saveCustomRule(
+        CustomRule(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          name: 'Blocked: $host',
+          pattern: host,
+          isRegex: false,
+          createdAt: DateTime.now(),
+        ),
+      );
+      _customRules = await _vaultRepository.getCustomRules();
+    }
     await _loadUrlIntoState(state.originalUrl, emit);
   }
 
@@ -347,9 +355,15 @@ class InterceptBloc extends Bloc<InterceptEvent, InterceptState> {
     Emitter<InterceptState> emit,
   ) async {
     if (!state.parsed.isValid) return;
+    final host = state.parsed.host.toLowerCase();
+    final existing = _automations.where(
+      (a) => a.domain.trim().toLowerCase() == host,
+    );
     final automation = DomainAutomation(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
-      domain: state.parsed.host,
+      id: existing.isNotEmpty
+          ? existing.first.id
+          : DateTime.now().microsecondsSinceEpoch.toString(),
+      domain: host,
       action: AutomationAction.openTarget,
       targetPackage: event.target.packageName,
       targetLabel: event.target.label,
