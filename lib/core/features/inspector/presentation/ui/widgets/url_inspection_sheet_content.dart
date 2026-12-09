@@ -74,233 +74,158 @@ class UrlInspectionSheetContent extends StatelessWidget {
     final typography = context.appTypography;
     final browsers = targets.where((t) => t.isBrowser).toList();
     final nativeApps = targets.where((t) => !t.isBrowser).toList();
-    final primaryBrowser = _pickDefaultBrowser(browsers);
 
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(
-              Dimens.largePadding,
-              Dimens.padding,
-              Dimens.largePadding,
-              Dimens.mediumPadding,
-            ),
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: Dimens.mediumPadding),
-                  decoration: BoxDecoration(
-                    color: colors.borderLight,
-                    borderRadius: BorderRadius.circular(2),
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ListView(
+              controller: scrollController,
+              padding: const EdgeInsets.fromLTRB(
+                Dimens.largePadding,
+                Dimens.padding,
+                Dimens.largePadding,
+                Dimens.mediumPadding,
+              ),
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: Dimens.mediumPadding),
+                    decoration: BoxDecoration(
+                      color: colors.borderLight,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              Row(
-                children: [
-                  RiskBadge(level: risk.level),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: onDismiss,
-                    icon: Icon(Icons.close, color: colors.textSecondary),
+                Row(
+                  children: [
+                    RiskBadge(level: risk.level),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: onDismiss,
+                      icon: Icon(Icons.close, color: colors.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Dimens.smallPadding),
+                Text(
+                  risk.summary,
+                  style: typography.bodyMedium.copyWith(
+                    color: colors.textSecondary,
                   ),
-                ],
-              ),
-              const SizedBox(height: Dimens.smallPadding),
-              Text(
-                risk.summary,
-                style: typography.bodyMedium.copyWith(
-                  color: colors.textSecondary,
                 ),
-              ),
-              const SizedBox(height: Dimens.mediumPadding),
-              _buildUrlCard(context),
-              const SizedBox(height: Dimens.mediumPadding),
-              AppButton(
-                text: isInspectingNetwork
-                    ? 'Inspecting...'
-                    : 'Inspect Destination',
-                color: colors.primary,
-                width: double.infinity,
-                borderRadius: 16,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 12,
-                ),
-                isLoading: isInspectingNetwork,
-                icon: Icon(Icons.radar, size: 18, color: colors.vanilla),
-                onPressed: (!parsed.isValid || isInspectingNetwork)
-                    ? null
-                    : onInspectDestination,
-              ),
-              if (hasVirusTotalKey && onScanVirusTotal != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: Dimens.mediumPadding),
+                _buildUrlCard(context),
+                const SizedBox(height: Dimens.mediumPadding),
                 AppButton(
-                  text: isScanningVirusTotal
-                      ? 'Scanning VirusTotal...'
-                      : 'Scan with VirusTotal',
-                  color: colors.surfaceDark,
+                  text: isInspectingNetwork
+                      ? 'Inspecting...'
+                      : 'Inspect Destination',
+                  color: colors.primary,
                   width: double.infinity,
                   borderRadius: 16,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
-                    vertical: 11,
+                    vertical: 12,
                   ),
-                  isLoading: isScanningVirusTotal,
-                  icon: Icon(
-                    Icons.security_rounded,
-                    size: 18,
-                    color: colors.textPrimary,
-                  ),
-                  textStyle: typography.button.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                  onPressed: (!parsed.isValid || isScanningVirusTotal)
+                  isLoading: isInspectingNetwork,
+                  icon: Icon(Icons.radar, size: 18, color: colors.vanilla),
+                  onPressed: (!parsed.isValid || isInspectingNetwork)
                       ? null
-                      : onScanVirusTotal,
+                      : onInspectDestination,
                 ),
-              ],
-              if (virusTotalResult != null) ...[
-                const SizedBox(height: 10),
-                _buildVirusTotalTile(context, virusTotalResult!),
-              ],
-              if (matchedAutomation != null) ...[
-                const SizedBox(height: 10),
-                _buildAutomationNotice(context, matchedAutomation!),
-              ],
-              if (parsed.isValid &&
-                  (onQuickBlockDomain != null ||
-                      onQuickAlwaysOpenIn != null)) ...[
-                const SizedBox(height: 10),
-                _buildQuickDomainRuleRow(context, primaryBrowser),
-              ],
-              const SizedBox(height: Dimens.largePadding),
-              if (risk.evidences.isNotEmpty) ...[
-                _buildEvidenceSection(context),
-                const SizedBox(height: Dimens.mediumPadding),
-              ],
-              if (parsed.isValid) ...[
-                _buildBreakdownSection(context),
-                const SizedBox(height: Dimens.mediumPadding),
-              ],
-              if (nativeApps.isNotEmpty) ...[
-                Text('Compatible Native Apps', style: typography.titleSmall),
-                const SizedBox(height: 6),
-                ...nativeApps.map(
-                  (t) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: NeuCard(
-                      style: NeuStyle.raised,
-                      radius: 14,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      onTap: parsed.isValid ? () => onOpenTarget(t) : null,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: _buildTargetIcon(
-                          context,
-                          t,
-                          Icons.open_in_new,
-                        ),
-                        title: Text(t.label, style: typography.titleSmall),
-                        subtitle: Text(
-                          t.packageName,
-                          style: typography.bodySmall,
-                        ),
-                      ),
+                if (hasVirusTotalKey && onScanVirusTotal != null) ...[
+                  const SizedBox(height: 10),
+                  AppButton(
+                    text: isScanningVirusTotal
+                        ? 'Scanning VirusTotal...'
+                        : 'Scan with VirusTotal',
+                    color: colors.surfaceDark,
+                    width: double.infinity,
+                    borderRadius: 16,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 11,
                     ),
+                    isLoading: isScanningVirusTotal,
+                    icon: Icon(
+                      Icons.security_rounded,
+                      size: 18,
+                      color: colors.textPrimary,
+                    ),
+                    textStyle: typography.button.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                    onPressed: (!parsed.isValid || isScanningVirusTotal)
+                        ? null
+                        : onScanVirusTotal,
                   ),
-                ),
-              ],
-
-              if (parsed.isValid) ...[
-                _buildNetworkSection(context),
-                const SizedBox(height: Dimens.mediumPadding),
-              ],
-            ],
-          ),
-        ),
-        _buildBottomActionBar(context, browsers, nativeApps),
-      ],
-    );
-  }
-
-  Widget _buildQuickDomainRuleRow(
-    BuildContext context,
-    HandoffTarget? primaryBrowser,
-  ) {
-    final colors = context.appColors;
-    final typography = context.appTypography;
-
-    return Row(
-      children: [
-        if (onQuickAlwaysOpenIn != null && primaryBrowser != null)
-          Expanded(
-            child: NeuCard(
-              style: NeuStyle.raised,
-              radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              onTap: () => onQuickAlwaysOpenIn!(primaryBrowser),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.alt_route_rounded,
-                    size: 15,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Always ${primaryBrowser.label}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: typography.labelMedium.copyWith(
-                        color: colors.textPrimary,
+                ],
+                if (virusTotalResult != null) ...[
+                  const SizedBox(height: 10),
+                  _buildVirusTotalTile(context, virusTotalResult!),
+                ],
+                if (matchedAutomation != null) ...[
+                  const SizedBox(height: 10),
+                  _buildAutomationNotice(context, matchedAutomation!),
+                ],
+                const SizedBox(height: Dimens.largePadding),
+                if (risk.evidences.isNotEmpty) ...[
+                  _buildEvidenceSection(context),
+                  const SizedBox(height: Dimens.mediumPadding),
+                ],
+                if (parsed.isValid) ...[
+                  _buildBreakdownSection(context),
+                  const SizedBox(height: Dimens.mediumPadding),
+                ],
+                if (nativeApps.isNotEmpty) ...[
+                  Text('Compatible Native Apps', style: typography.titleSmall),
+                  const SizedBox(height: 6),
+                  ...nativeApps.map(
+                    (t) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: NeuCard(
+                        style: NeuStyle.raised,
+                        radius: 14,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        onTap: parsed.isValid ? () => onOpenTarget(t) : null,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: _buildTargetIcon(
+                            context,
+                            t,
+                            Icons.open_in_new,
+                          ),
+                          title: Text(t.label, style: typography.titleSmall),
+                          subtitle: Text(
+                            t.packageName,
+                            style: typography.bodySmall,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-        if (onQuickAlwaysOpenIn != null &&
-            primaryBrowser != null &&
-            onQuickBlockDomain != null)
-          const SizedBox(width: 10),
-        if (onQuickBlockDomain != null)
-          Expanded(
-            child: NeuCard(
-              style: NeuStyle.raised,
-              radius: 12,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              onTap: onQuickBlockDomain,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.block_rounded, size: 15, color: colors.error),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Block Site',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: typography.labelMedium.copyWith(
-                        color: colors.error,
-                      ),
-                    ),
-                  ),
+
+                if (parsed.isValid) ...[
+                  _buildNetworkSection(context),
+                  const SizedBox(height: Dimens.mediumPadding),
                 ],
-              ),
+              ],
             ),
           ),
-      ],
+          _buildBottomActionBar(context, browsers, nativeApps),
+        ],
+      ),
     );
   }
 

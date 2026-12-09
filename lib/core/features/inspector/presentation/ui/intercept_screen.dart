@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,10 +25,29 @@ class InterceptScreen extends StatefulWidget {
 class _InterceptScreenState extends State<InterceptScreen> {
   final TextEditingController _editController = TextEditingController();
   final FocusNode _urlFocusNode = FocusNode();
+  final DraggableScrollableController _sheetController =
+      DraggableScrollableController();
+
+  double _sheetPadding = 18;
+
+  void _onSheetSizeChanged() {
+    if (!_sheetController.isAttached) return;
+
+    final size = _sheetController.size;
+
+    final newPadding = size > 0.64 ? 0.0 : 18.0;
+
+    if (_sheetPadding != newPadding) {
+      setState(() {
+        _sheetPadding = newPadding;
+      });
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _sheetController.addListener(_onSheetSizeChanged);
     final bloc = context.read<InterceptBloc>();
     if (bloc.state.activeUrl.isNotEmpty) {
       _editController.text = bloc.state.activeUrl;
@@ -55,6 +76,9 @@ class _InterceptScreenState extends State<InterceptScreen> {
 
   @override
   void dispose() {
+    _sheetController
+      ..removeListener(_onSheetSizeChanged)
+      ..dispose();
     _urlFocusNode.dispose();
     _editController.dispose();
     super.dispose();
@@ -81,9 +105,9 @@ class _InterceptScreenState extends State<InterceptScreen> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _dismiss();
           },
-          child: Scaffold(
-            backgroundColor: Colors.black54,
-            body: Stack(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: Stack(
               children: [
                 Positioned.fill(
                   child: GestureDetector(
@@ -92,63 +116,73 @@ class _InterceptScreenState extends State<InterceptScreen> {
                   ),
                 ),
                 DraggableScrollableSheet(
-                  initialChildSize: 0.62,
+                  initialChildSize: 0.54,
                   minChildSize: 0.35,
+                  controller: _sheetController,
                   maxChildSize: 0.94,
                   builder: (context, scrollController) {
-                    return Material(
-                      color: colors.surfaceLight,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
+                    return AnimatedPadding(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOut,
+                      padding: EdgeInsets.all(_sheetPadding),
+                      child: Material(
+                        color: colors.surfaceLight,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(24),
+                          bottom: _sheetPadding == 0
+                              ? .zero
+                              : Radius.circular(24),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child:
+                            state.status == StateStatus.initial ||
+                                state.status == StateStatus.loading
+                            ? const Center(child: CircularProgressIndicator())
+                            : UrlInspectionSheetContent(
+                                scrollController: scrollController,
+                                activeUrl: state.activeUrl,
+                                originalUrl: state.originalUrl,
+                                parsed: state.parsed,
+                                diff: state.diff,
+                                risk: state.risk,
+                                useCleaned: state.useCleaned,
+                                editController: _editController,
+                                urlFocusNode: _urlFocusNode,
+                                isInspectingNetwork: state.isInspectingNetwork,
+                                networkResult: state.networkResult,
+                                isScanningVirusTotal:
+                                    state.isScanningVirusTotal,
+                                virusTotalResult: state.virusTotalResult,
+                                hasVirusTotalKey: state.hasVirusTotalKey,
+                                matchedAutomation: state.matchedAutomation,
+                                targets: state.targets,
+                                onToggleUseCleaned: (cleaned) =>
+                                    bloc.add(ToggleUseCleanedEvent(cleaned)),
+                                onApplyEditedUrl: (value) {
+                                  _urlFocusNode.unfocus();
+                                  bloc.add(ApplyEditedUrlEvent(value.trim()));
+                                },
+                                onRemoveQueryParam: (idx) =>
+                                    bloc.add(RemoveQueryParamEvent(idx)),
+                                onInspectDestination: () =>
+                                    bloc.add(const InspectDestinationEvent()),
+                                onScanVirusTotal: () =>
+                                    bloc.add(const ScanVirusTotalEvent()),
+                                onQuickBlockDomain: () =>
+                                    bloc.add(const QuickBlockDomainEvent()),
+                                onQuickAlwaysOpenIn: (target) =>
+                                    bloc.add(QuickAlwaysOpenInEvent(target)),
+                                onOpenTarget: (target) {
+                                  bloc.add(OpenTargetEvent(target));
+                                  if (widget.onDismissOverride != null) {
+                                    widget.onDismissOverride!();
+                                  }
+                                },
+                                onShareUrl: () =>
+                                    bloc.add(const ShareActiveUrlEvent()),
+                                onDismiss: _dismiss,
+                              ),
                       ),
-                      clipBehavior: Clip.antiAlias,
-                      child:
-                          state.status == StateStatus.initial ||
-                              state.status == StateStatus.loading
-                          ? const Center(child: CircularProgressIndicator())
-                          : UrlInspectionSheetContent(
-                              scrollController: scrollController,
-                              activeUrl: state.activeUrl,
-                              originalUrl: state.originalUrl,
-                              parsed: state.parsed,
-                              diff: state.diff,
-                              risk: state.risk,
-                              useCleaned: state.useCleaned,
-                              editController: _editController,
-                              urlFocusNode: _urlFocusNode,
-                              isInspectingNetwork: state.isInspectingNetwork,
-                              networkResult: state.networkResult,
-                              isScanningVirusTotal: state.isScanningVirusTotal,
-                              virusTotalResult: state.virusTotalResult,
-                              hasVirusTotalKey: state.hasVirusTotalKey,
-                              matchedAutomation: state.matchedAutomation,
-                              targets: state.targets,
-                              onToggleUseCleaned: (cleaned) =>
-                                  bloc.add(ToggleUseCleanedEvent(cleaned)),
-                              onApplyEditedUrl: (value) {
-                                _urlFocusNode.unfocus();
-                                bloc.add(ApplyEditedUrlEvent(value.trim()));
-                              },
-                              onRemoveQueryParam: (idx) =>
-                                  bloc.add(RemoveQueryParamEvent(idx)),
-                              onInspectDestination: () =>
-                                  bloc.add(const InspectDestinationEvent()),
-                              onScanVirusTotal: () =>
-                                  bloc.add(const ScanVirusTotalEvent()),
-                              onQuickBlockDomain: () =>
-                                  bloc.add(const QuickBlockDomainEvent()),
-                              onQuickAlwaysOpenIn: (target) =>
-                                  bloc.add(QuickAlwaysOpenInEvent(target)),
-                              onOpenTarget: (target) {
-                                bloc.add(OpenTargetEvent(target));
-                                if (widget.onDismissOverride != null) {
-                                  widget.onDismissOverride!();
-                                }
-                              },
-                              onShareUrl: () =>
-                                  bloc.add(const ShareActiveUrlEvent()),
-                              onDismiss: _dismiss,
-                            ),
                     );
                   },
                 ),
