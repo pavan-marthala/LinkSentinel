@@ -327,6 +327,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   ) {
     final colors = context.appColors;
     final typography = context.appTypography;
+    final isIos = Theme.of(context).platform == TargetPlatform.iOS;
 
     return NeuCard(
       style: NeuStyle.raised,
@@ -343,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(12),
             color: colors.success,
             child: Icon(
-              isDefaultBrowser
+              (isDefaultBrowser || isIos)
                   ? Icons.verified_user_outlined
                   : Icons.shield_outlined,
               size: 28,
@@ -356,7 +357,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isDefaultBrowser
+                  isIos
+                      ? 'iOS Link Inspection Ready'
+                      : isDefaultBrowser
                       ? 'Default Browser Active'
                       : 'Not Set as Default Browser',
                   style: typography.titleMedium.copyWith(
@@ -365,12 +368,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isDefaultBrowser
+                  isIos
+                      ? 'Paste a URL below, scan a QR code, or open links via linksentinel:// to inspect and clean before opening in Safari or another browser.'
+                      : isDefaultBrowser
                       ? 'Links tapped in WhatsApp, email, and other apps open in LinkSentinel first.'
                       : 'Set LinkSentinel as your default browser to inspect links before opening them.',
                   style: typography.bodySmall,
                 ),
-                if (!isDefaultBrowser) ...[
+                if (!isDefaultBrowser && !isIos) ...[
                   const SizedBox(height: Dimens.mediumPadding),
                   AppButton(
                     text: 'Set as Default Browser',
